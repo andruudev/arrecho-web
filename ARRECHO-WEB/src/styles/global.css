@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap');
 :root {
   --paper: #f5f1e8;
   --ink: #25271f;
@@ -1409,52 +1408,6 @@ progress {
 .empty > h2 {
   max-width: 600px;
 }
-.ar-module {
-  max-width: 850px;
-  margin: 0 auto 75px;
-  padding: 25px;
-  background: #e7e3d9;
-}
-.ar-stage {
-  position: relative;
-  min-height: 340px;
-  background: var(--green);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  color: white;
-  margin-block: 20px;
-}
-.ar-stage video {
-  width: 100%;
-  max-height: 500px;
-  object-fit: cover;
-}
-.digital-design {
-  font:
-    800 55px/1 'Barlow Condensed',
-    sans-serif;
-  white-space: pre-line;
-  text-align: center;
-  background: var(--orange);
-  border-radius: 50%;
-  width: 230px;
-  height: 230px;
-  display: grid;
-  place-items: center;
-  z-index: 1;
-}
-.ar-stage video + .digital-design {
-  position: absolute;
-  width: 170px;
-  height: 170px;
-  font-size: 40px;
-}
-.ar-module select {
-  padding: 12px;
-  max-width: 100%;
-  font-size: 16px;
-}
 .team-title {
   font-size: 65px;
 }
@@ -1878,9 +1831,6 @@ input[type='checkbox'] {
   .checkout > .summary-box {
     max-width: none;
   }
-  .ar-module {
-    margin-inline: 24px;
-  }
 }
 @media (max-width: 680px) {
   .announcement {
@@ -2222,10 +2172,6 @@ input[type='checkbox'] {
   .team-toolbar .field {
     min-width: 100%;
     margin: 5px 0;
-  }
-  .ar-module {
-    margin-inline: 20px;
-    padding: 18px;
   }
   .ar-stage {
     min-height: 280px;
@@ -4291,4 +4237,15 @@ arrecho-marquee.marquee {
   .cart-item-actions {
     gap: 10px;
   }
+}
+
+.preview-ar-link {
+  display: block;
+  font-size: 12px;
+  margin: 18px 0;
+}
+.product-ar-link {
+  display: block;
+  font-size: 12px;
+  margin-top: 18px;
 }

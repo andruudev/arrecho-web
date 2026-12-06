@@ -11,10 +11,13 @@
     "api": "node --import tsx scripts/catalog.mjs && node --env-file-if-exists=.env.local server/api.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm test && npm run build"
+    "check": "npm run format:check && npm test && npm run build && npm run perf",
+    "perf": "node scripts/performance.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "astro": "^7.4.14",
     "gsap": "^3.15.1",
     "pg": "^8.23.1",

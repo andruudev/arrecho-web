@@ -184,3 +184,15 @@ Despliega web y API juntas. No hay nuevas variables de entorno ni migraciones de
 La respuesta al cursor usa profundidad CSS; «Dale una vuelta» ejecuta una animación finita con giro, pines y destellos. No se añade Three.js, un canvas continuo ni scroll forzado. Los selectores siguen funcionando si GSAP falla; con movimiento reducido no se pide esa librería desde la vitrina y se oculta el botón de giro. Se revierten efectos cuando la vitrina sale de pantalla, se oculta la pestaña o se desmonta. Los lectores de pantalla reciben la selección actual y los controles tienen estado y foco de teclado.
 
 `PROJECT_CONTEXT.md` es el contexto portable y `AGENTS.md` la entrada para agentes. Al pasar el proyecto a otro modelo, comparte también el código y los archivos nuevos/sin commit. No incluyas credenciales, datos de clientes ni bases locales. Las notas no sustituyen un commit o una copia del repositorio.
+
+## Probador digital y optimización de carga
+
+Desde una ficha o el personalizador puedes abrir `/ar` con tu mezcla completa. Ahora muestra tote, frases y pines; permite arrastrar o ajustar con sliders, cambiar tela y guardar una captura PNG local. Los enlaces compartidos conservan selección y encuadre. La cámara es opcional, no pide audio y se detiene al ocultar/cerrar la vista. Cancelar una apertura invalida su resultado aunque el permiso llegue tarde. Se mantienen la vista sin cámara y el enlace opcional `storeConfig.arUrl` hacia una escena WebAR HTTPS. Sigue siendo una superposición ilustrativa sin reconocimiento del producto ni seguimiento de superficies.
+
+Las fuentes se sirven localmente desde paquetes Fontsource (WOFF2, `font-display: swap`) y se precargan las dos caras principales; no hay consultas a Google Fonts. Las licencias se publican bajo `/fonts/`. Cámara, geometría y captura están separados del componente; el código de exportación PNG se carga solo al pedir una captura. Los estilos del probador solo se incluyen en su ruta.
+
+`npm run check` comprueba formato, pruebas, tipos/build y los presupuestos de assets. `npm run perf` analiza un `dist` ya construido: informa HTML/CSS/JS gzip y fuentes precargadas con límites por ruta; no mide tiempos reales de móvil ni LCP/INP/CLS. Se incluyen estilos inline en el presupuesto de CSS. Las dependencias dinámicas (GSAP y captura) no cuentan como JS inicial.
+
+La vista digital y los enlaces se revisaron en móvil/escritorio, con frases/pines y teclado. La comprobación del archivo PNG descargado quedó pendiente porque se rechazó el permiso de descarga en el navegador de pruebas. No se usó cámara física: se probaron cancelaciones, errores, cambios de lente y limpieza con streams simulados.
+
+Última verificación de la etapa AR/performance: 54 pruebas aprobadas, build de 23 páginas sin errores/advertencias/hints y presupuestos aprobados. No se han medido Core Web Vitals en producción. No se cambió la conexión con Supabase ni se crearon pedidos de producción.

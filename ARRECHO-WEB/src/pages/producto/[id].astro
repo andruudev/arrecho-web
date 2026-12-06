@@ -70,6 +70,12 @@ const details = productDetails[product.id];
             <a class="button full" href={`/armar-tote?tote=${product.id}`}>
               Personalizar esta tote ↗
             </a>
+            <a
+              class="text-link product-ar-link"
+              href={`/ar?design=${product.id}`}
+            >
+              Probar en la vista digital ↗
+            </a>
             <WhatsAppLink message={productInquiry(product)} />
           </>
         ) : (

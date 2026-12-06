@@ -88,8 +88,9 @@ export function parseDesign(raw: string | null): Design | null {
     return null;
   }
 }
+export function designPath(d: Design) {
+  return `/armar-tote?${new URLSearchParams({ mix: JSON.stringify(d) })}`;
+}
 export function designLink(d: Design, origin: string) {
-  const url = new URL('/armar-tote', origin);
-  url.searchParams.set('mix', JSON.stringify(d));
-  return url.toString();
+  return new URL(designPath(d), origin).toString();
 }

@@ -1,5 +1,8 @@
 ---
+import '../styles/fonts.css';
 import '../styles/global.css';
+import titleFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2?url';
+import bodyFont from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import WhatsAppLink from '../components/static/WhatsAppLink.astro';
 import PageMotion from '../components/interactive/PageMotion.astro';
 import CartBadge from '../components/islands/CartBadge';
@@ -21,6 +24,20 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     {noindex && <meta name="robots" content="noindex,nofollow" />}
     <meta name="theme-color" content="#f5f1e8" />
     <title>{title} — ARRECHO</title>
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={titleFont}
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={bodyFont}
+      crossorigin="anonymous"
+    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body data-page={path}>

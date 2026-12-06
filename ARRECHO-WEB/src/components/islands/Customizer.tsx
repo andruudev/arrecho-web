@@ -31,6 +31,7 @@ import {
   designAnchors as anchors,
 } from '../../lib/shopping';
 import { pinPresets } from '../../data/presets';
+import { arPath } from '../../lib/ar-state';
 const zones = [
   'Arriba a la izquierda',
   'Arriba a la derecha',
@@ -343,6 +344,11 @@ export default function Customizer() {
               Compartir diseño ↗
             </button>
           </div>
+          {!validation() && (
+            <a class="text-link preview-ar-link" href={arPath(snapshot())}>
+              Probar mi mezcla en la vista digital ↗
+            </a>
+          )}
           {share && (
             <label class="field">
               Tu enlace para compartir

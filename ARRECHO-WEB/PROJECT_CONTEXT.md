@@ -10,7 +10,7 @@ El usuario quiere una tienda atractiva, vendible, humana y con un toque ecuatori
 
 El brief inicial pedía Astro con arquitectura por islas, mínimo JS para celulares con datos móviles, personalizador, WhatsApp, catálogo, economía circular y una ruta preparada para WebAR. Las funciones posteriores ampliaron ese alcance sin convertir toda la web en una SPA.
 
-Identidad: fondo crema `#f5f1e8`, tinta `#25271f`, naranja `#ef5933`, verde `#284d3c`; acentos morado, lima y colores de cada tote. Tipografías Barlow Condensed y DM Sans. Actualmente se cargan desde Google Fonts. La política creativa es no fingir fotos reales, testimonios, escasez, descuentos de referencia ni métricas verificadas.
+Identidad: fondo crema `#f5f1e8`, tinta `#25271f`, naranja `#ef5933`, verde `#284d3c`; acentos morado, lima y colores de cada tote. Tipografías Barlow Condensed y DM Sans. Se sirven desde la propia web como WOFF2 mediante paquetes Fontsource, con `font-display: swap`: DM Sans variable y Barlow Condensed 700/800/900. Se precargan solo DM Sans y Barlow 800. Las licencias están en `public/fonts/`. No se consulta Google Fonts durante la visita. La política creativa es no fingir fotos reales, testimonios, escasez, descuentos de referencia ni métricas verificadas.
 
 ## 2. Ubicación, Git y despliegue
 
@@ -30,7 +30,8 @@ npm install
 npm run setup   # solo si falta .env.local; no sobrescribe una existente
 npm run api     # API local: 127.0.0.1:4322
 npm run dev     # Astro: localhost:4321; proxy /api hacia 4322
-npm run check   # formato + pruebas + astro check + build
+npm run check   # formato + pruebas + astro check + build + presupuestos de assets
+npm run perf    # informe sobre dist existente, sin recompilar
 npm run format
 npm run format:check
 npm test
@@ -76,16 +77,16 @@ Fuente de verdad de productos: `src/data/store.ts`. Hay 12 expresiones prediseñ
 
 ## 6. Rutas y funcionalidades terminadas
 
-| Ruta             | Función                                                                                                                                                  |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`              | Landing, vitrina interactiva GSAP/CSS, promociones, loop de frases, colección, circularidad, acceso a demo AR y canje de tapas.                          |
-| `/catalogo`      | Tarjetas estáticas + búsqueda sin distinguir tildes, filtros de tipo/personalización/stock, orden y corazones de favoritas. Filtros compartibles en URL. |
-| `/producto/<id>` | Ficha, stock, FAQs, favorita, personalizar o añadir extra. Fotos reales pendientes: se muestran ilustraciones.                                           |
-| `/armar-tote`    | Expresión/tela/frase propia, presets, cantidades y frases de pines, arrastre/teclado y zonas, combo, favoritos y compartir.                              |
-| `/carrito`       | Editar diseño, cantidades, extras sugeridos, cupón/progreso, entrega, validación, reserva, comprobante y WhatsApp.                                       |
-| `/favoritas`     | Productos y hasta 8 mezclas guardadas, edición, adición directa y recompra de la última selección.                                                       |
-| `/equipo`        | Acceso privado, últimos 500 pedidos, filtros, estados/pago manual, inventario, pocas unidades y CSV operativo.                                           |
-| `/ar`            | Vista digital y superposición en cámara opcional. NO reconoce ni sigue el diseño físico todavía.                                                         |
+| Ruta             | Función                                                                                                                                                                      |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | Landing, vitrina interactiva GSAP/CSS, promociones, loop de frases, colección, circularidad, acceso a demo AR y canje de tapas.                                              |
+| `/catalogo`      | Tarjetas estáticas + búsqueda sin distinguir tildes, filtros de tipo/personalización/stock, orden y corazones de favoritas. Filtros compartibles en URL.                     |
+| `/producto/<id>` | Ficha, stock, FAQs, favorita, personalizar o añadir extra. Fotos reales pendientes: se muestran ilustraciones.                                                               |
+| `/armar-tote`    | Expresión/tela/frase propia, presets, cantidades y frases de pines, arrastre/teclado y zonas, combo, favoritos y compartir.                                                  |
+| `/carrito`       | Editar diseño, cantidades, extras sugeridos, cupón/progreso, entrega, validación, reserva, comprobante y WhatsApp.                                                           |
+| `/favoritas`     | Productos y hasta 8 mezclas guardadas, edición, adición directa y recompra de la última selección.                                                                           |
+| `/equipo`        | Acceso privado, últimos 500 pedidos, filtros, estados/pago manual, inventario, pocas unidades y CSV operativo.                                                               |
+| `/ar`            | Probador de tote/pines con frases propias, arrastre, tamaño/giro, cámara opcional, captura PNG local y enlaces que conservan mezcla/encuadre. Sin seguimiento espacial real. |
 
 El armador admite `?tote=<id>`, `?preset=<id>`, `?mix=<JSON validado>` y `?edit=<token de sesión>`. `mix` conserva frase, tela, pines y coordenadas. Las posiciones usan un lienzo de referencia de 270×300 y coordenadas limitadas a x=0..232, y=0..262. No romper la compatibilidad de enlaces o bolsas anteriores.
 
@@ -123,7 +124,7 @@ Favoritos/bolsa no requieren cuenta ni se sincronizan entre dispositivos. Cerrar
 
 - `src/data/store.ts`, `promotions.mjs`, `personalization.mjs`, `presets.ts`: catálogo y reglas.
 - `src/data/order-message.mjs`, `order-status.mjs`: mensajes/estados compartidos por frontend y API.
-- `src/lib/cart.ts`, `shopping.ts`, `design.ts`, `checkout.ts`, `saved.ts`: bolsa, edición, enlaces, comprobantes y favoritos.
+- `src/lib/cart.ts`, `shopping.ts`, `design.ts`, `checkout.ts`, `saved.ts`: bolsa, edición, enlaces, comprobantes y favoritos. `design-geometry.ts` comparte coordenadas con AR sin importar las operaciones de bolsa.
 - `src/lib/stock-store.ts`, `use-stock.ts`, `inventory.ts`: caché de 15 s, una petición en vuelo, actualización al volver a pestaña y antes de añadir; sin polling permanente.
 - `src/components/checkout/`: CartLine, CouponField y OrderReceipt; `islands/Checkout.tsx` orquesta la reserva.
 - `src/components/islands/Customizer.tsx`, `QuickAdd.tsx`, `SavedCollection.tsx`, `TeamPanel.tsx`: flujos interactivos.
@@ -137,12 +138,14 @@ Favoritos/bolsa no requieren cuenta ni se sincronizan entre dispositivos. Cerrar
 - `server/database.mjs`: adaptadores/serialización de SQLite y Postgres.
 - `api/index.js`, `server/vercel-handler.mjs`, `vercel.json`: entrada serverless y rewrite.
 - `src/lib/team.ts`: filtros operativos y CSV con protección de fórmulas.
+- `src/lib/camera.ts`, `use-camera.ts`: sesión de cámara, cancelación, cambio de lente y limpieza al ocultar/cerrar la vista. `ar-state.ts` valida enlaces/encuadre; `ar-capture.ts` genera PNG local y solo se importa al pulsar captura. `src/components/ar/TotePreview.tsx` dibuja la mezcla como SVG.
+- `src/styles/fonts.css`: fuentes locales; `src/styles/ar.css`: estilos exclusivos del probador; `scripts/performance.mjs`: presupuestos de assets por ruta sobre dist.
 
 ## 10. Seguridad y pruebas
 
 La API exige origen permitido y JSON para escrituras, usa cookies HttpOnly/SameSite Strict (Secure en producción), sesiones de ocho horas y límites de intentos persistentes. ADMIN_PASSWORD no se envía al frontend. Cambiarla invalida sesiones anteriores. Los pedidos no tienen una consulta pública por código que exponga direcciones. Las actualizaciones manuales de stock comparan el valor esperado para detectar conflictos.
 
-Verificación de la entrega con vitrina: 46 pruebas aprobadas, Astro sin errores/advertencias/hints y 23 páginas generadas. La última auditoría npm del mismo conjunto de dependencias no reportó vulnerabilidades conocidas. Se comprobó en navegador la selección de frase y tela, el giro, el enlace hacia el personalizador, teclado, pantallas de 320/390 px y escritorio, ausencia de desbordes y pausa al salir de pantalla. Las pruebas simulan movimiento reducido y fallo de la librería manteniendo operativos los selectores. Es evidencia local, no una garantía del despliegue o de ausencia de todos los fallos.
+La etapa de la vitrina pasó 46 pruebas; la etapa de AR/performance añade pruebas de cámara, enlaces, recorte y encuadre. Consulta la última verificación de AR al final de este documento para los resultados vigentes. La última auditoría npm del mismo conjunto de dependencias no reportó vulnerabilidades conocidas. Se comprobó en navegador la selección de frase y tela, el giro, el enlace hacia el personalizador, teclado, pantallas de 320/390 px y escritorio, ausencia de desbordes y pausa al salir de pantalla. Las pruebas simulan movimiento reducido y fallo de la librería manteniendo operativos los selectores. Es evidencia local, no una garantía del despliegue o de ausencia de todos los fallos.
 
 `npm run check` es la comprobación conjunta. Las pruebas cubren precios/cupones, validación de personalizaciones, stock agregado/reserva atómica, cancelaciones, sesiones entre reinicios, límites de login, cuerpos/rewrite de Vercel, RLS, bolsa/favoritos/recompra, edición concurrente y CSV. Las comprobaciones visuales anteriores usaron SQLite temporal y datos ficticios, sin modificar producción. Para UI revisar 320/390 px y escritorio, teclado, movimiento reducido y fallo opcional de GSAP. Si cambian archivos tras comprobar, repetir solo los controles pertinentes.
 
@@ -155,8 +158,20 @@ Verificación de la entrega con vitrina: 46 pruebas aprobadas, Astro sin errores
 5. Analítica de conversión solo con una solución acordada y su tratamiento de privacidad; hoy no hay funnel real registrado. Evitar llamadas externas o píxeles por iniciativa propia.
 6. Si se piden pagos en línea, definir proveedor, conciliación, seguridad y webhooks antes de marcar pedidos como pagados.
 7. WebAR real requiere marcador/escena y assets finales. La demo de cámara actual no es reconocimiento espacial.
-8. Optimizar assets/fuentes con medición real. No añadir WebGL pesado ni convertir la landing completa a Preact por un efecto decorativo.
+8. Las fuentes ya son locales y existe un presupuesto de assets por ruta. Medir LCP/INP/CLS en un móvil real y en producción antes de afirmar mejoras de tiempos. No añadir WebGL pesado ni convertir toda la landing a Preact.
 
 ## 12. Prompt para entregar a otra IA
 
 > Continúa el proyecto Arrecho de este repositorio. Lee primero AGENTS.md, PROJECT_CONTEXT.md y README.md; revisa git status y el código actual sin descartar cambios sin commit. Es una tienda Astro/Preact con API Node, Supabase/Postgres en Vercel y compra por WhatsApp. Conserva la identidad visual y las reglas comerciales; usa datos de prueba aislados. Dime brevemente qué está listo, qué falta publicar y continúa mi siguiente petición. No necesitas reconstruir el proyecto desde cero ni volver a pedirme el contexto que ya está documentado aquí.
+
+## 13. Última etapa: probador y rendimiento
+
+El probador permite abrir la mezcla del personalizador con `mix`, moverla por arrastre o sliders de teclado, ajustar tamaño/giro, cambiar tela/frase y compartir la selección y el encuadre (`x`, `y`, `size`, `turn`). El enlace no contiene video ni captura y no reserva inventario. Se conserva el parámetro anterior `design`. `storeConfig.arUrl` sigue preparado para enlazar una escena WebAR HTTPS externa; actualmente está vacío.
+
+La cámara se solicita solo al pulsar su botón, sin audio; evita aperturas duplicadas, permite cancelar y cambiar lente, libera streams que llegan tarde y detiene tracks al ocultar la pestaña, desconectarse la cámara, salir o desmontar. La captura exporta una imagen PNG de 1200×1500 procesada localmente, con recorte de cámara coherente con object-fit:cover y la ilustración. No hay tracking físico, modelo 3D real ni transmisión de cámara al servidor.
+
+El flujo digital, arrastre, teclado, mezcla con pines y responsive de 320/390 px y escritorio se comprobaron en navegador. La acción alcanzó la generación de la captura, pero el permiso de descarga del navegador fue rechazado: no se validó el archivo descargado y no debe intentarse eludir esa decisión. Tampoco se utilizó una cámara física del usuario; el ciclo de permisos/streams se verifica con pruebas unitarias simuladas. La comprobación final de tipos, tests, build y presupuestos se ejecuta con `npm run check`.
+
+Rendimiento: ya no hay dependencias de red de Google Fonts. `npm run perf` informa HTML/CSS/JS gzip estimado por ruta y fuentes precargadas; incluye todas las islas y dependencias estáticas, excluye módulos dinámicos como GSAP/captura. Límites: CSS 18 KiB gzip, JS estimado 60 KiB gzip y fuentes precargadas 60 KiB. No son Core Web Vitals ni mediciones de una conexión real. La última auditoría npm no reportó vulnerabilidades conocidas. No cambian las variables de Supabase, el esquema ni las reglas comerciales.
+
+Verificación final de esta etapa: `npm run check` pasó con 54 pruebas, 23 páginas, cero errores/advertencias/hints de Astro y presupuestos de assets aprobados. Portada: HTML gzip 7,4 KiB, CSS gzip 13,5 KiB, JS estático/islas estimado 17,5 KiB; probador: CSS gzip 12,9 KiB y JS estimado 20,1 KiB. Las dos fuentes precargadas suman 58 KiB WOFF2; otros pesos de título solo se solicitan cuando se usan. Los valores de JS excluyen imports dinámicos y no equivalen a un tiempo de carga. La descarga PNG y una prueba con cámara física siguen pendientes de validación manual. Los cambios de esta etapa son locales hasta que se publiquen.
