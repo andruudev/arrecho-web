@@ -1,0 +1,86 @@
+---
+const phrases = [
+  'DE UNA',
+  'QUÉ BACÁN',
+  'HECHO DE AQUÍ',
+  'A TU MANERA',
+  'MÁS CALLE. MENOS PLÁSTICO.',
+];
+---
+
+<arrecho-marquee
+  class="ticker marquee"
+  role="region"
+  aria-label="Expresiones de Arrecho"
+>
+  <span class="sr-only">{phrases.join('. ')}.</span>
+  <div class="marquee-track" aria-hidden="true">
+    {[0, 1].map(() => (
+      <div class="marquee-group">
+        {phrases.map((phrase) => (
+          <>
+            <span>{phrase}</span>
+            <span class="marquee-star">✳</span>
+          </>
+        ))}
+      </div>
+    ))}
+  </div>
+  <button
+    class="marquee-toggle"
+    type="button"
+    aria-label="Pausar frases en movimiento"
+    aria-pressed="false"
+    title="Pausar movimiento"
+  >
+    <span aria-hidden="true">Ⅱ</span>
+  </button>
+</arrecho-marquee>
+<script>
+  class ArrechoMarquee extends HTMLElement {
+    private clean?: () => void;
+    connectedCallback() {
+      if (this.clean) return;
+      const button = this.querySelector<HTMLButtonElement>('button');
+      if (!button) return;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      let paused = false;
+      const render = () => {
+        this.dataset.paused = String(paused);
+        button.disabled = reduced.matches;
+        button.setAttribute('aria-pressed', String(paused));
+        button.setAttribute(
+          'aria-label',
+          reduced.matches
+            ? 'Muestras de frases sin movimiento'
+            : paused
+              ? 'Reanudar frases en movimiento'
+              : 'Pausar frases en movimiento',
+        );
+        button.title = reduced.matches
+          ? 'Movimiento reducido activado'
+          : paused
+            ? 'Reanudar movimiento'
+            : 'Pausar movimiento';
+        button.querySelector('span')!.textContent = paused ? '▶' : 'Ⅱ';
+      };
+      const toggle = () => {
+        paused = !paused;
+        render();
+      };
+      button.addEventListener('click', toggle);
+      reduced.addEventListener('change', render);
+      render();
+      this.clean = () => {
+        button.removeEventListener('click', toggle);
+        reduced.removeEventListener('change', render);
+      };
+    }
+    disconnectedCallback() {
+      this.clean?.();
+      this.clean = undefined;
+    }
+  }
+  if (!customElements.get('arrecho-marquee'))
+    customElements.define('arrecho-marquee', ArrechoMarquee);
+</script>

@@ -1,0 +1,162 @@
+# Contexto de continuidad — ARRECHO
+
+Actualizado: 6 de diciembre de 2026, zona America/Guayaquil. Este documento guarda el contexto funcional y técnico de la construcción de la tienda. No requiere conservar la conversación de Codex ni los adjuntos originales. Se complementa con `AGENTS.md` y `README.md`; verifica siempre el código y Git antes de actuar.
+
+## 1. Proyecto, usuario y dirección creativa
+
+Arrecho es una marca ecuatoriana de un proyecto académico de cierre de semestre de marketing. Vende tote bags reutilizables con frases ecuatorianas y pines desmontables hechos con tapas plásticas recuperadas. También hay packs de pines y un llavero circular. Opera en una feria/stand y mediante pedidos a domicilio.
+
+El usuario quiere una tienda atractiva, vendible, humana y con un toque ecuatoriano: «bacán», «de una», «ñaño», «camello», sin saturar el texto ni volverlo una caricatura. Le gusta la paleta actual y ha pedido conservarla, mejorar móvil/escritorio, aumentar la personalización y añadir interactividad con GSAP o similares. Prefiere avances concretos y autonomía en decisiones reversibles, con comprobación del resultado.
+
+El brief inicial pedía Astro con arquitectura por islas, mínimo JS para celulares con datos móviles, personalizador, WhatsApp, catálogo, economía circular y una ruta preparada para WebAR. Las funciones posteriores ampliaron ese alcance sin convertir toda la web en una SPA.
+
+Identidad: fondo crema `#f5f1e8`, tinta `#25271f`, naranja `#ef5933`, verde `#284d3c`; acentos morado, lima y colores de cada tote. Tipografías Barlow Condensed y DM Sans. Actualmente se cargan desde Google Fonts. La política creativa es no fingir fotos reales, testimonios, escasez, descuentos de referencia ni métricas verificadas.
+
+## 2. Ubicación, Git y despliegue
+
+- La carpeta de la app es `ARRECHO-WEB/`; allí están `package.json`, `astro.config.mjs` y `vercel.json`.
+- En el entorno original, la raíz de Git es el directorio padre `Marca-Emprendimiento/`. Verifica con `git rev-parse --show-toplevel`.
+- Remoto histórico: `https://github.com/andruudev/arrecho-web.git`.
+- URL pública conocida: `https://arrecho.vercel.app/`.
+- El usuario publica con GitHub + Vercel. Muchos cambios de estas etapas pueden seguir locales y sin commit. No interpretar documentación como prueba de despliegue; revisar Git y Vercel cuando se solicite publicar.
+- Para transferir el contexto a otra IA, pasa este archivo junto al repositorio. Un documento sin el código no conserva los cambios sin commit. Incluye archivos nuevos/no rastreados; excluye `node_modules`, `dist`, `.astro`, `.data` y `.env*` de cualquier copia que vayas a compartir.
+
+## 3. Arquitectura y comandos
+
+Astro con salida `static`, integración Preact, TypeScript estricto, CSS convencional y SVG ilustrativos. GSAP se importa dinámicamente. Backend Node con `pg` para Postgres y `node:sqlite` para desarrollo local. No hay SDK de Supabase, Supabase Auth, Tailwind, Three.js ni un framework de estado global. Consulta las versiones exactas en `package.json`/lockfile.
+
+```sh
+npm install
+npm run setup   # solo si falta .env.local; no sobrescribe una existente
+npm run api     # API local: 127.0.0.1:4322
+npm run dev     # Astro: localhost:4321; proxy /api hacia 4322
+npm run check   # formato + pruebas + astro check + build
+npm run format
+npm run format:check
+npm test
+npm run build
+```
+
+Node mínimo: 22.23.4. Si un puerto ya está en uso, identifica su proceso antes de detenerlo. Los procesos y servidores temporales de una conversación no son parte del proyecto ni deben ser necesarios para continuar. Tampoco lo son los scripts de pruebas visuales escritos en `/tmp`.
+
+Vercel compila con `npm run build`, publica `dist` y sirve `/api/*` mediante `api/index.js` y `server/vercel-handler.mjs`. No hay que cambiar Astro a SSR para activar pedidos. El Root Directory debe ser la carpeta que contiene el `package.json` de esta app, normalmente `ARRECHO-WEB` con la estructura actual.
+
+## 4. Base de datos y configuración privada
+
+El usuario empezó preguntando por Neon y después eligió Supabase. Se implementó compatibilidad con ambos mediante Postgres; la dirección actual es Supabase. Configuración del servidor:
+
+- `DATABASE_URL`: URI Postgres del transaction pooler de Supabase, habitualmente puerto 6543. Tiene prioridad sobre `POSTGRES_URL`.
+- `POSTGRES_URL`: alternativa compatible con otros proveedores.
+- `ADMIN_PASSWORD`: contraseña privada de administración, mínimo 12 caracteres.
+- `PUBLIC_ORIGIN`: origen HTTPS exacto de producción, por ejemplo la URL pública conocida.
+- `PUBLIC_WHATSAPP_NUMBER`: opcional; valor público por defecto `593982847991` (número proporcionado por el usuario: +593982847991).
+- Opciones locales: `DATABASE_PATH`, `API_PORT`, `API_HOST`. Leer `server/database.mjs` y `server/api.mjs` antes de cambiarlas.
+
+No guardar valores secretos aquí. No hacen falta claves `anon`, `service_role` ni `NEXT_PUBLIC_*`. Las variables locales no se suben a Vercel con Git. La conexión real con Supabase debe comprobarse en el despliegue, sin publicar la URI ni desactivar validación TLS.
+
+SQLite local reside por defecto en `.data/arrecho.sqlite`. Vercel rechaza arrancar sin Postgres: nunca utiliza una base efímera en `/tmp` como reemplazo. Cambiar de proveedor no migra datos. No eliminar ni reemplazar una base para resolver una configuración incompleta.
+
+El arranque crea si faltan `inventory`, `orders`, `sessions`, `rate_limits`; incorpora nuevos SKU con stock cero y conserva existencias anteriores. En Postgres activa RLS sin políticas públicas: acceso del backend propietario, no del navegador. No añadir políticas públicas para pedidos o sesiones. Las transacciones de Postgres utilizan un bloqueo asesor; SQLite serializa operaciones y transacciones. Los cambios de esquema futuros requieren planificación, no borrar tablas.
+
+## 5. Reglas comerciales vigentes
+
+- USD. Tote base: $12; pin individual del personalizador: $2.
+- Combo automático: descuento de $1 por tote con al menos 3 pines. Una tote + 3 pines suma $18 antes del combo y $17 después.
+- Cupón activo `DEUNA10`: 10% sobre productos después del combo, mínimo $20, ahorro máximo $5; nunca descuenta envío.
+- Dúo de panas: $2 por cada dos totes, implementado pero desactivado. Si se activa junto al cupón, se elige el mejor ahorro adicional; cupón y dúo no se acumulan entre sí. El combo sí se suma al mejor ahorro adicional.
+- Retiro en stand sin costo. Envío referencial de $3, con cobertura y tarifa final por confirmar antes del pago.
+- Trío de pines y pack sorpresa: $5 cada uno. Llavero: $3. Son inventarios independientes; reservar un pack no descuenta tres pines sueltos.
+- Frase de tote: máximo 48 caracteres; frase de pin: máximo 14. Máximo 12 pines por tote y 5 por diseño de pin. Las unidades de un pin personalizado de una misma mezcla comparten frase.
+- Bolsa: máximo 50 líneas y 50 unidades por mezcla. Los pines se multiplican por la cantidad de totes al comprobar/reservar existencias.
+- Se calculan precios en centavos. El backend ignora los precios/descuentos enviados por el cliente y vuelve a calcular desde el catálogo confiable.
+
+Fuente de verdad de productos: `src/data/store.ts`. Hay 12 expresiones prediseñadas más una tote con frase propia, seis pines prediseñados más uno personalizado y tres extras. Las expresiones añadidas más recientemente son Ya vuelvo, De aquí soy, Sin apuro y Full corazón. `src/data/presets.ts` define tres combinaciones iniciales de pines.
+
+`scripts/catalog.mjs` genera `server/catalog.json` al compilar o iniciar la API. No editar el JSON generado para cambiar precios. Reconstruir web y reiniciar/republicar API juntas cuando cambien productos, precios o reglas. Los diseños nuevos no son vendibles hasta cargar existencias reales en `/equipo`.
+
+## 6. Rutas y funcionalidades terminadas
+
+| Ruta             | Función                                                                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`              | Landing, vitrina interactiva GSAP/CSS, promociones, loop de frases, colección, circularidad, acceso a demo AR y canje de tapas.                          |
+| `/catalogo`      | Tarjetas estáticas + búsqueda sin distinguir tildes, filtros de tipo/personalización/stock, orden y corazones de favoritas. Filtros compartibles en URL. |
+| `/producto/<id>` | Ficha, stock, FAQs, favorita, personalizar o añadir extra. Fotos reales pendientes: se muestran ilustraciones.                                           |
+| `/armar-tote`    | Expresión/tela/frase propia, presets, cantidades y frases de pines, arrastre/teclado y zonas, combo, favoritos y compartir.                              |
+| `/carrito`       | Editar diseño, cantidades, extras sugeridos, cupón/progreso, entrega, validación, reserva, comprobante y WhatsApp.                                       |
+| `/favoritas`     | Productos y hasta 8 mezclas guardadas, edición, adición directa y recompra de la última selección.                                                       |
+| `/equipo`        | Acceso privado, últimos 500 pedidos, filtros, estados/pago manual, inventario, pocas unidades y CSV operativo.                                           |
+| `/ar`            | Vista digital y superposición en cámara opcional. NO reconoce ni sigue el diseño físico todavía.                                                         |
+
+El armador admite `?tote=<id>`, `?preset=<id>`, `?mix=<JSON validado>` y `?edit=<token de sesión>`. `mix` conserva frase, tela, pines y coordenadas. Las posiciones usan un lienzo de referencia de 270×300 y coordenadas limitadas a x=0..232, y=0..262. No romper la compatibilidad de enlaces o bolsas anteriores.
+
+El canje de 10 tapas limpias por un pin se informa en la landing y debe confirmarse con el equipo; no hay un programa digital de puntos ni registro automático de canjes. Las métricas 240/1.200/80 están marcadas como metas ilustrativas académicas, no resultados auditados.
+
+## 7. Flujo de compra y responsabilidades
+
+1. Personalizar o elegir productos. Añadir a la bolsa consulta stock reciente, incluyendo lo que ya contiene. Si falla la consulta, puede prepararse la bolsa con disponibilidad pendiente.
+2. Añadir/guardar/favorito NO reserva stock. `src/lib/shopping.ts` centraliza adiciones, recompra y edición. Una selección con faltantes no se añade parcialmente.
+3. Checkout: retiro pide nombre/alias; domicilio requiere nombre, teléfono, dirección y referencia. La reserva final exige API disponible.
+4. `POST /api/orders` valida origen, JSON, límites, cliente, artículos y cupón. Reserva todos los SKU dentro de una transacción y guarda el pedido. Los reintentos reutilizan una clave de idempotencia; una compra nueva usa una nueva.
+5. El comprobante usa importes y artículos canónicos del servidor, descuenta solo las unidades pedidas de la bolsa y ofrece enviar WhatsApp. NO se envía el mensaje automáticamente. No hay pasarela de pago ni confirmación automática de cobro.
+6. El equipo revisa la conversación y marca pago/estado manualmente. Estados: nuevo → confirmado → preparado → entregado; cancelación permitida antes de entregado. Cancelar devuelve stock una sola vez. Devoluciones monetarias se coordinan fuera de la web.
+
+Importante: reservar ya aparta stock aunque el comprador no abra WhatsApp. Las reservas NO caducan automáticamente. Por ahora el equipo debe revisar/cancelar abandonadas. Es una prioridad futura, con cuidado para no liberar inventario de pedidos pagados/confirmados.
+
+La edición guarda un snapshot en esa pestaña durante una hora. Reemplaza la mezcla con su cantidad original y solo si esa línea no cambió desde que se abrió la edición. No sobrescribir silenciosamente modificaciones de otra pestaña. Las bolsas nuevas guardan el diseño exacto; las anteriores recuperan posiciones a partir del texto que almacenaban.
+
+## 8. Estado local y privacidad
+
+| Clave                       | Almacenamiento / finalidad                                                                                                                          |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `arrecho-cart-v1`           | localStorage: bolsa.                                                                                                                                |
+| `arrecho-designs`           | localStorage: hasta 8 mezclas; conservar compatibilidad.                                                                                            |
+| `arrecho-favorites-v1`      | localStorage: hasta 24 productos favoritos.                                                                                                         |
+| `arrecho-last-mix-v1`       | localStorage: última selección, sin datos del cliente, contacto ni código/mensaje de pedido.                                                        |
+| `arrecho-coupon`            | sessionStorage: código aplicado.                                                                                                                    |
+| `arrecho-order-request`     | sessionStorage: digest/clave de reintento; se limpia tras una reserva exitosa.                                                                      |
+| `arrecho-last-receipt-v1`   | sessionStorage: último resumen durante dos horas; INCLUYE datos de entrega en su texto. Se elimina al cerrar el resumen o al consultar uno vencido. |
+| `arrecho-cart-edit:<token>` | sessionStorage: snapshot de edición, válido durante una hora.                                                                                       |
+
+Favoritos/bolsa no requieren cuenta ni se sincronizan entre dispositivos. Cerrar un resumen no cancela el pedido en base de datos. El CSV del panel contiene códigos, fechas, cantidades, estados e importes; excluye nombres, contactos, direcciones y frases. No es comprobante fiscal.
+
+## 9. Mapa técnico para continuar rápido
+
+- `src/data/store.ts`, `promotions.mjs`, `personalization.mjs`, `presets.ts`: catálogo y reglas.
+- `src/data/order-message.mjs`, `order-status.mjs`: mensajes/estados compartidos por frontend y API.
+- `src/lib/cart.ts`, `shopping.ts`, `design.ts`, `checkout.ts`, `saved.ts`: bolsa, edición, enlaces, comprobantes y favoritos.
+- `src/lib/stock-store.ts`, `use-stock.ts`, `inventory.ts`: caché de 15 s, una petición en vuelo, actualización al volver a pestaña y antes de añadir; sin polling permanente.
+- `src/components/checkout/`: CartLine, CouponField y OrderReceipt; `islands/Checkout.tsx` orquesta la reserva.
+- `src/components/islands/Customizer.tsx`, `QuickAdd.tsx`, `SavedCollection.tsx`, `TeamPanel.tsx`: flujos interactivos.
+- `src/components/interactive/HeroShowroom.astro`, `src/lib/showroom.ts`, `showroom-state.ts`, `src/styles/showroom.css`: vitrina de portada. SVG + profundidad CSS, cambio de expresión/tela, giro/destellos y enlace que conserva la selección. NO es Three.js ni un modelo 3D de producto real. No añade productos ni promete stock.
+- `src/lib/motion-loader.ts`, `page-motion.ts`, `use-customizer-motion.ts`: un chunk GSAP diferido compartido; entradas, tarjetas y personalizador. No interceptar el scroll. Respetar movimiento reducido, navegación, pestaña oculta y limpieza.
+- `src/components/static/Marquee.astro`: loop CSS con pausa y copias decorativas ocultas a lectores de pantalla.
+- `src/components/static/ToteArt.astro`: ilustración SVG; la prop `uid` evita IDs de filtros duplicados cuando el mismo producto aparece varias veces.
+- `server/app.mjs`: rutas, pedidos, inventario y coordinación de operaciones.
+- `server/access.mjs`, `http.mjs`: autenticación/límites de intentos y protocolo JSON.
+- `server/domain.mjs`: valida catálogo, cantidades y necesidades por SKU.
+- `server/database.mjs`: adaptadores/serialización de SQLite y Postgres.
+- `api/index.js`, `server/vercel-handler.mjs`, `vercel.json`: entrada serverless y rewrite.
+- `src/lib/team.ts`: filtros operativos y CSV con protección de fórmulas.
+
+## 10. Seguridad y pruebas
+
+La API exige origen permitido y JSON para escrituras, usa cookies HttpOnly/SameSite Strict (Secure en producción), sesiones de ocho horas y límites de intentos persistentes. ADMIN_PASSWORD no se envía al frontend. Cambiarla invalida sesiones anteriores. Los pedidos no tienen una consulta pública por código que exponga direcciones. Las actualizaciones manuales de stock comparan el valor esperado para detectar conflictos.
+
+Verificación de la entrega con vitrina: 46 pruebas aprobadas, Astro sin errores/advertencias/hints y 23 páginas generadas. La última auditoría npm del mismo conjunto de dependencias no reportó vulnerabilidades conocidas. Se comprobó en navegador la selección de frase y tela, el giro, el enlace hacia el personalizador, teclado, pantallas de 320/390 px y escritorio, ausencia de desbordes y pausa al salir de pantalla. Las pruebas simulan movimiento reducido y fallo de la librería manteniendo operativos los selectores. Es evidencia local, no una garantía del despliegue o de ausencia de todos los fallos.
+
+`npm run check` es la comprobación conjunta. Las pruebas cubren precios/cupones, validación de personalizaciones, stock agregado/reserva atómica, cancelaciones, sesiones entre reinicios, límites de login, cuerpos/rewrite de Vercel, RLS, bolsa/favoritos/recompra, edición concurrente y CSV. Las comprobaciones visuales anteriores usaron SQLite temporal y datos ficticios, sin modificar producción. Para UI revisar 320/390 px y escritorio, teclado, movimiento reducido y fallo opcional de GSAP. Si cambian archivos tras comprobar, repetir solo los controles pertinentes.
+
+## 11. Pendientes reales y siguiente etapa recomendada
+
+1. Publicar los cambios acumulados cuando el usuario lo pida. Comprobar en producción `/api/session` (JSON antes de login), `/equipo`, acceso a Supabase y stock. No asumir que el código local está desplegado.
+2. Fotografías reales, medidas, materiales, preparación, ubicación/horario del stand, cobertura/tarifa de envío y condiciones comerciales/privacidad. `productDetails` contiene campos honestamente pendientes. No inventarlos.
+3. Cargar stock real de nuevos diseños; por defecto cero. No cambiar existencias de producción para grabar demos o pruebas.
+4. Diseñar vencimiento de reservas abandonadas con transacciones, idempotencia y reglas para pagos/confirmaciones. No añadir un simple temporizador del navegador que libere stock.
+5. Analítica de conversión solo con una solución acordada y su tratamiento de privacidad; hoy no hay funnel real registrado. Evitar llamadas externas o píxeles por iniciativa propia.
+6. Si se piden pagos en línea, definir proveedor, conciliación, seguridad y webhooks antes de marcar pedidos como pagados.
+7. WebAR real requiere marcador/escena y assets finales. La demo de cámara actual no es reconocimiento espacial.
+8. Optimizar assets/fuentes con medición real. No añadir WebGL pesado ni convertir la landing completa a Preact por un efecto decorativo.
+
+## 12. Prompt para entregar a otra IA
+
+> Continúa el proyecto Arrecho de este repositorio. Lee primero AGENTS.md, PROJECT_CONTEXT.md y README.md; revisa git status y el código actual sin descartar cambios sin commit. Es una tienda Astro/Preact con API Node, Supabase/Postgres en Vercel y compra por WhatsApp. Conserva la identidad visual y las reglas comerciales; usa datos de prueba aislados. Dime brevemente qué está listo, qué falta publicar y continúa mi siguiente petición. No necesitas reconstruir el proyecto desde cero ni volver a pedirme el contexto que ya está documentado aquí.

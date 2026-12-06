@@ -2,4 +2,15 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ARViewer from '../components/islands/ARViewer';
 ---
-<BaseLayout title="Dale vida a tu tote"><div class="wrap page-head"><p class="eyebrow">OTRA FORMA DE VER LO NUESTRO</p><h1>Tu tote tiene otro lado.</h1><p>01 / Elige tu diseño. 02 / Autoriza la cámara si quieres probar la superposición. 03 / Explora. No necesitas descargar una app.</p></div><ARViewer client:load/></BaseLayout>
+
+<BaseLayout title="Dale vida a tu tote">
+  <div class="wrap page-head">
+    <p class="eyebrow">OTRA FORMA DE VER LO NUESTRO</p>
+    <h1>Tu tote tiene otro lado.</h1>
+    <p>
+      01 / Elige tu diseño. 02 / Autoriza la cámara si quieres probar la
+      superposición. 03 / Explora. No necesitas descargar una app.
+    </p>
+  </div>
+  <ARViewer client:load />
+</BaseLayout>

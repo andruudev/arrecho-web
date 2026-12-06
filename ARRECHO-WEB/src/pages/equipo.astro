@@ -2,4 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TeamPanel from '../components/islands/TeamPanel';
 ---
-<BaseLayout title="Equipo Arrecho" noindex><div class="wrap section"><p class="eyebrow">OPERACIÓN / ARRECHO</p><h1 class="team-title">Todo en su lugar.</h1><TeamPanel client:load/></div></BaseLayout>
+
+<BaseLayout title="Equipo Arrecho" noindex>
+  <div class="wrap section">
+    <p class="eyebrow">OPERACIÓN / ARRECHO</p>
+    <h1 class="team-title">Todo en su lugar.</h1>
+    <TeamPanel client:load />
+  </div>
+</BaseLayout>

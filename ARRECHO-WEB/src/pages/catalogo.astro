@@ -1,10 +1,116 @@
 ---
+import CatalogFilters from '../components/islands/CatalogFilters';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ToteArt from '../components/static/ToteArt.astro';
 import WhatsAppLink from '../components/static/WhatsAppLink.astro';
-import {productInquiry} from '../lib/whatsapp';
+import { productInquiry } from '../lib/whatsapp';
 import StockStatus from '../components/islands/StockStatus';
 import QuickAdd from '../components/islands/QuickAdd';
-import {totes,extras} from '../data/store';
+import SaveProduct from '../components/islands/SaveProduct';
+import { totes, extras } from '../data/store';
 ---
-<BaseLayout title="La colección"><div class="wrap"><div class="page-head"><p class="eyebrow">COSAS QUE LLEVAN LO NUESTRO</p><h1>Ojo, que aquí<br/>te vas a antojar.</h1><p>Para ti, para tu ñaño o para esa persona que siempre te roba la tote. Elige tu favorita y dale tu toque. Precios y disponibilidad sujetos a confirmación.</p></div><div class="product-grid">{totes.map((t,i)=><article class="product-card"><a href={`/producto/${t.id}`}><div class={`product-image tone-${i%3}`}><ToteArt tote={t}/><span class="round-arrow">↗</span></div><div class="product-info"><div><h3>{t.name}</h3><p>{t.description}</p></div><strong>${t.price}</strong></div></a><StockStatus id={t.id} tote client:visible/><WhatsAppLink message={productInquiry(t)} label="Lo quiero por WhatsApp" /></article>)}</div><section class="catalog-extras"><div class="section-heading"><h2>El detalle que se roba las miradas.</h2></div><div class="product-grid">{extras.map(product=><article class="extra-card"><div class="extra-art" aria-hidden="true">{product.symbol}</div><h3><a href={`/producto/${product.id}`}>{product.name} · ${product.price} ↗</a></h3><StockStatus id={product.id} client:visible/><p>{product.description}</p><QuickAdd product={product} client:visible/></article>)}</div></section></div></BaseLayout>
+
+<BaseLayout title="La colección">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">COSAS QUE LLEVAN LO NUESTRO</p>
+      <h1>
+        Ojo, que aquí
+        <br />
+        te vas a antojar.
+      </h1>
+      <p>
+        Para ti, para tu ñaño o para esa persona que siempre te roba la tote.
+        Elige tu favorita y dale tu toque. Precios y disponibilidad sujetos a
+        confirmación.
+      </p>
+    </div>
+    <a href="/#promos" class="catalog-promo-strip">
+      <span>✳</span>
+      <strong>Tu próxima mezcla viene con ventajas.</strong>
+      <span>Ver combos y descuentos ↗</span>
+    </a>
+    <CatalogFilters client:load />
+    <noscript>
+      <p class="notice">
+        Puedes recorrer toda la colección y consultar cada producto por WhatsApp
+        sin activar JavaScript.
+      </p>
+    </noscript>
+    <section data-catalog-group aria-label="Totes">
+      <div class="product-grid">
+        {totes.map((t, i) => (
+          <article
+            class="product-card"
+            data-reveal
+            data-motion-card
+            data-catalog-card
+            data-id={t.id}
+            data-name={t.name}
+            data-description={`${t.description} ${t.phrase}`}
+            data-type="tote"
+            data-price={t.price}
+            data-custom={String(!!t.customizable)}
+          >
+            <a href={`/producto/${t.id}`}>
+              <div class={`product-image tone-${i % 3}`}>
+                <ToteArt tote={t} />
+                <span class="round-arrow">↗</span>
+              </div>
+              <div class="product-info">
+                <div>
+                  <h3>{t.name}</h3>
+                  <p>{t.description}</p>
+                </div>
+                <strong>${t.price}</strong>
+              </div>
+            </a>
+            <SaveProduct id={t.id} name={t.name} client:visible />
+            <StockStatus id={t.id} tote client:visible />
+            <WhatsAppLink
+              message={productInquiry(t)}
+              label="Lo quiero por WhatsApp"
+            />
+          </article>
+        ))}
+      </div>
+    </section>
+    <section
+      class="catalog-extras"
+      data-catalog-group
+      aria-label="Pines y extras"
+    >
+      <div class="section-heading">
+        <h2>El detalle que se roba las miradas.</h2>
+      </div>
+      <div class="product-grid">
+        {extras.map((product) => (
+          <article
+            class="extra-card"
+            data-reveal
+            data-catalog-card
+            data-id={product.id}
+            data-name={product.name}
+            data-description={product.description}
+            data-type="extra"
+            data-price={product.price}
+            data-custom="false"
+          >
+            <div class="extra-art" aria-hidden="true">
+              {product.symbol}
+            </div>
+            <h3>
+              <a href={`/producto/${product.id}`}>
+                {product.name} · ${product.price} ↗
+              </a>
+            </h3>
+            <SaveProduct id={product.id} name={product.name} client:visible />
+            <StockStatus id={product.id} client:visible />
+            <p>{product.description}</p>
+            <QuickAdd product={product} client:visible />
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,5 +1,60 @@
 ---
 import type { Tote } from '../../data/store';
-const {tote}=Astro.props as {tote:Tote};
+const { tote, uid = tote.id } = Astro.props as { tote: Tote; uid?: string };
 ---
-<svg viewBox="0 0 360 400" role="img" aria-label={`Tote ${tote.name}`}><defs><filter id={`shadow-${tote.id}`}><feDropShadow dx="0" dy="12" stdDeviation="9" flood-opacity=".12"/></filter></defs><g filter={`url(#shadow-${tote.id})`}><path d="M119 119V79C119 6 241 6 241 79v40" fill="none" stroke="#c9b99b" stroke-width="19"/><path d="M73 104L287 104 310 357Q180 384 50 357Z" fill="#eadfc8"/><path d="M81 114L279 114M65 346Q180 370 297 346" fill="none" stroke="#c9b99b" stroke-width="2" stroke-dasharray="4 4"/><circle cx="180" cy="227" r="72" fill={tote.color}/><text x="180" y="218" text-anchor="middle" fill="#fff6de" font-family="Impact, sans-serif" font-size={tote.phrase.split('\n').some(line=>line.length>7)?26:35} font-weight="900" transform="rotate(-7 180 227)">{tote.phrase.split('\n').map((line,i)=><tspan x="180" dy={i?37:0}>{line}</tspan>)}</text><path d="M142 282q38 18 76-4" fill="none" stroke="#fff6de" stroke-width="4"/></g></svg>
+
+<svg viewBox="0 0 360 400" role="img" aria-label={`Tote ${tote.name}`}>
+  <defs>
+    <filter id={`shadow-${uid}`}>
+      <feDropShadow dx="0" dy="12" stdDeviation="9" flood-opacity=".12" />
+    </filter>
+  </defs>
+  <g filter={`url(#shadow-${uid})`}>
+    <path
+      d="M119 119V79C119 6 241 6 241 79v40"
+      fill="none"
+      stroke="#c9b99b"
+      stroke-width="19"
+      data-tote-handle
+    />
+    <path
+      data-tote-body
+      d="M73 104L287 104 310 357Q180 384 50 357Z"
+      fill="#eadfc8"
+    />
+    <path
+      d="M81 114L279 114M65 346Q180 370 297 346"
+      fill="none"
+      stroke="#c9b99b"
+      stroke-width="2"
+      stroke-dasharray="4 4"
+      data-tote-stitch
+    />
+    <circle data-tote-print cx="180" cy="227" r="72" fill={tote.color} />
+    <text
+      x="180"
+      y="218"
+      text-anchor="middle"
+      fill="#fff6de"
+      font-family="Impact, sans-serif"
+      font-size={
+        tote.phrase.split('\n').some((line) => line.length > 7) ? 26 : 35
+      }
+      font-weight="900"
+      transform="rotate(-7 180 227)"
+      data-tote-lines
+    >
+      {tote.phrase.split('\n').map((line, i) => (
+        <tspan x="180" dy={i ? 37 : 0}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+    <path
+      d="M142 282q38 18 76-4"
+      fill="none"
+      stroke="#fff6de"
+      stroke-width="4"
+    />
+  </g>
+</svg>

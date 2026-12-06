@@ -1,13 +1,165 @@
+import { quoteOrder } from '../data/promotions.mjs';
 import { storeConfig } from '../data/store';
-export type CartItem = {key:string; name:string; price:number; quantity:number; toteId?:string; variant?:string; customText?:string; pins?:{id:string;name:string;quantity:number;price:number;position:string;text?:string}[]};
-const KEY='arrecho-cart-v1';
-export function readCart():CartItem[]{try {const data=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(data)?data.filter(i=>i&&typeof i.key==='string'&&typeof i.name==='string'&&Number.isFinite(i.price)&&i.price>=0&&Number.isInteger(i.quantity)&&i.quantity>0&&(i.customText===undefined||(typeof i.customText==='string'&&i.customText.length<=48))&&(!i.pins||(Array.isArray(i.pins)&&i.pins.every((p:Record<string,unknown>)=>typeof p.id==='string'&&typeof p.name==='string'&&typeof p.position==='string'&&typeof p.quantity==='number'&&Number.isInteger(p.quantity)&&p.quantity>0&&typeof p.price==='number'&&Number.isFinite(p.price)&&p.price>=0&&(p.text===undefined||(typeof p.text==='string'&&p.text.length<=14)))))):[];}catch{return [];}}
-export function writeCart(items:CartItem[]){try{localStorage.setItem(KEY,JSON.stringify(items));window.dispatchEvent(new CustomEvent('arrecho:cart'));return true;}catch{return false;}}
-export function addItem(item:CartItem){const items=readCart();const old=items.find(i=>i.key===item.key);if(old)old.quantity+=item.quantity;else items.push(item);return writeCart(items);}
-export function subscribe(fn:()=>void){window.addEventListener('arrecho:cart',fn);window.addEventListener('storage',fn);return ()=>{window.removeEventListener('arrecho:cart',fn);window.removeEventListener('storage',fn);};}
-export const money=(n:number)=>new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD'}).format(n);
-export function totals(items:CartItem[],delivery='stand'){const subtotal=items.reduce((s,i)=>s+i.price*i.quantity,0);const discount=items.reduce((s,i)=>s+(i.toteId&&(i.pins||[]).reduce((n,p)=>n+p.quantity,0)>=storeConfig.comboPins?storeConfig.comboDiscount*i.quantity:0),0);const shipping=delivery==='home'&&items.length?storeConfig.shipping:0;return {subtotal,discount,shipping,total:subtotal-discount+shipping};}
-export type Customer={name:string;phone:string;address:string;reference:string};
-export function validateCustomer(c:Customer,delivery:string){if(!c.name.trim())return 'Escribe tu nombre o alias.';if(delivery==='home'&&(!/^[+\d\s()-]{7,20}$/.test(c.phone)||!c.address.trim()||!c.reference.trim()))return 'Completa un teléfono válido, dirección y referencia.';return '';}
-export function orderMessage(items:CartItem[],c:Customer,delivery:string,code:string){const t=totals(items,delivery);return [`¡Hola, Arrecho! Pedido ${code}`,`Cliente: ${c.name}`,`Entrega: ${delivery==='home'?'Domicilio':storeConfig.stand}`,...(delivery==='home'?[`Teléfono: ${c.phone}`,`Dirección: ${c.address}`,`Referencia: ${c.reference}`]:[]),'',...items.map(i=>`${i.quantity} × ${i.name}${i.variant?` (${i.variant})`:''}${i.customText?` | Frase de la tote: «${i.customText}»`:''}${i.pins?.length?' | Pines: '+i.pins.map(p=>`${p.quantity} ${p.name}${p.text?` «${p.text}»`:''} [${p.position}]`).join(', '):''} — ${money(i.price*i.quantity)}`),`Subtotal: ${money(t.subtotal)}`,`Combo: -${money(t.discount)}`,`Envío: ${money(t.shipping)}`,`TOTAL: ${money(t.total)}`,'Pedido sujeto a confirmación de stock y entrega.'].join('\n');}
+import type { Design } from './design';
+import { formatMoney, formatOrderMessage } from '../data/order-message.mjs';
+export type CartItem = {
+  key: string;
+  name: string;
+  price: number;
+  quantity: number;
+  toteId?: string;
+  variant?: string;
+  customText?: string;
+  design?: Design;
+  pins?: {
+    id: string;
+    name: string;
+    quantity: number;
+    price: number;
+    position: string;
+    text?: string;
+  }[];
+};
+const KEY = 'arrecho-cart-v1';
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+const validPrice = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+const validQuantity = (value: unknown, max: number) =>
+  typeof value === 'number' &&
+  Number.isInteger(value) &&
+  value >= 1 &&
+  value <= max;
+export function isCartItem(i: unknown): i is CartItem {
+  if (!isRecord(i)) return false;
+  return (
+    typeof i.key === 'string' &&
+    i.key.length > 0 &&
+    i.key.length <= 10000 &&
+    typeof i.name === 'string' &&
+    i.name.length <= 200 &&
+    validPrice(i.price) &&
+    validQuantity(i.quantity, 50) &&
+    (i.toteId === undefined || typeof i.toteId === 'string') &&
+    (i.variant === undefined || typeof i.variant === 'string') &&
+    (i.customText === undefined ||
+      (typeof i.customText === 'string' && i.customText.length <= 48)) &&
+    (i.pins === undefined ||
+      (Array.isArray(i.pins) &&
+        i.pins.length <= 12 &&
+        i.pins.every(
+          (p) =>
+            isRecord(p) &&
+            typeof p.id === 'string' &&
+            typeof p.name === 'string' &&
+            typeof p.position === 'string' &&
+            p.position.length <= 500 &&
+            validQuantity(p.quantity, 5) &&
+            validPrice(p.price) &&
+            (p.text === undefined ||
+              (typeof p.text === 'string' && p.text.length <= 14)),
+        )))
+  );
+}
+export function readCart(): CartItem[] {
+  try {
+    const raw = localStorage.getItem(KEY) || '[]';
+    if (raw.length > 250000) return [];
+    const data = JSON.parse(raw);
+    return Array.isArray(data) ? data.filter(isCartItem).slice(0, 50) : [];
+  } catch {
+    return [];
+  }
+}
+export function writeCart(items: CartItem[]) {
+  try {
+    if (
+      items.length > 50 ||
+      !items.every((i) => isCartItem(i) && i.quantity <= 50)
+    )
+      return false;
+    localStorage.setItem(KEY, JSON.stringify(items));
+    window.dispatchEvent(new CustomEvent('arrecho:cart'));
+    return true;
+  } catch {
+    return false;
+  }
+}
+export function addItem(item: CartItem) {
+  if (!isCartItem(item) || item.quantity > 50) return false;
+  const items = readCart();
+  const old = items.find((i) => i.key === item.key);
+  if (old) {
+    if (old.quantity + item.quantity > 50) return false;
+    old.quantity += item.quantity;
+  } else items.push(item);
+  return writeCart(items);
+}
+export function updateCartQuantity(key: string, quantity: number) {
+  if (!Number.isInteger(quantity) || quantity < 0 || quantity > 50)
+    return false;
+  const current = readCart();
+  if (!current.some((i) => i.key === key)) return false;
+  return writeCart(
+    current
+      .map((i) => (i.key === key ? { ...i, quantity } : i))
+      .filter((i) => i.quantity > 0),
+  );
+}
+export function subscribe(fn: () => void) {
+  window.addEventListener('arrecho:cart', fn);
+  window.addEventListener('storage', fn);
+  return () => {
+    window.removeEventListener('arrecho:cart', fn);
+    window.removeEventListener('storage', fn);
+  };
+}
+export const money = formatMoney;
+export function quote(items: CartItem[], delivery = 'stand', coupon = '') {
+  return quoteOrder(items, delivery, storeConfig, coupon);
+}
+export function totals(items: CartItem[], delivery = 'stand', coupon = '') {
+  const { subtotal, discount, shipping, total } = quote(
+    items,
+    delivery,
+    coupon,
+  );
+  return { subtotal, discount, shipping, total };
+}
+export type Customer = {
+  name: string;
+  phone: string;
+  address: string;
+  reference: string;
+};
+export function validateCustomer(c: Customer, delivery: string) {
+  if (!c.name.trim()) return 'Escribe tu nombre o alias.';
+  if (
+    delivery === 'home' &&
+    (!/^[+\d\s()-]{7,20}$/.test(c.phone) ||
+      !c.address.trim() ||
+      !c.reference.trim())
+  )
+    return 'Completa un teléfono válido, dirección y referencia.';
+  return '';
+}
+export function orderMessage(
+  items: CartItem[],
+  c: Customer,
+  delivery: string,
+  code: string,
+  coupon = '',
+) {
+  return formatOrderMessage(
+    {
+      id: code,
+      items,
+      customer: c,
+      delivery,
+      totals: quote(items, delivery, coupon),
+    },
+    storeConfig,
+    'Pedido sujeto a confirmación de stock y entrega.',
+  );
+}
 export { whatsappUrl } from './whatsapp';

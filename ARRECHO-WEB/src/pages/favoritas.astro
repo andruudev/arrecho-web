@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SavedCollection from '../components/islands/SavedCollection';
+---
+
+<BaseLayout
+  title="Mis favoritas"
+  noindex
+  description="Tus productos favoritos y tus mezclas de Arrecho, guardados para el próximo plan."
+>
+  <div class="wrap">
+    <div class="page-head saved-head">
+      <p class="eyebrow">HAY ANTOJOS QUE MERECEN OTRA VUELTA</p>
+      <h1>
+        Te gustaron.
+        <br />
+        <em>Aquí te esperan.</em>
+      </h1>
+      <p>
+        Tus frases, tus pines y esas mezclas que llevan un poquito de ti. Vuelve
+        a ellas cuando te dé la gana.
+      </p>
+    </div>
+    <SavedCollection client:load />
+    <noscript>
+      <p class="notice">
+        Activa JavaScript para ver las favoritas guardadas en tu navegador.
+        Mientras tanto, <a href="/catalogo">explora la colección ↗</a>.
+      </p>
+    </noscript>
+  </div>
+</BaseLayout>

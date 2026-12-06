@@ -1,0 +1,28 @@
+<script>
+  import { installPageMotion } from '../../lib/page-motion';
+  let stop: (() => void) | undefined;
+  function start() {
+    stop?.();
+    stop = undefined;
+    if (
+      !['/', '/catalogo'].includes(location.pathname.replace(/\/$/, '') || '/')
+    )
+      return;
+    const root = document.querySelector<HTMLElement>('main');
+    stop = root ? installPageMotion(root) : undefined;
+  }
+  start();
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = undefined;
+  });
+  document.addEventListener('astro:page-load', start);
+  window.addEventListener('pagehide', () => {
+    stop?.();
+    stop = undefined;
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) start();
+  });
+  if (import.meta.hot) import.meta.hot.dispose(() => stop?.());
+</script>

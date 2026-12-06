@@ -8,17 +8,23 @@
     "preview": "astro preview",
     "test": "node --import tsx --test src/lib/*.test.ts server/*.test.mjs",
     "setup": "node scripts/setup.mjs",
-    "api": "node --import tsx scripts/catalog.mjs && node --env-file-if-exists=.env.local server/api.mjs"
+    "api": "node --import tsx scripts/catalog.mjs && node --env-file-if-exists=.env.local server/api.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm test && npm run build"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
     "astro": "^7.4.14",
+    "gsap": "^3.15.1",
     "pg": "^8.23.1",
     "preact": "^10.27.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@types/node": "^26.6.11",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"
   },

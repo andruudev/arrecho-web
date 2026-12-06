@@ -65,6 +65,38 @@
       "description": "De la U al camello y del camello al plan."
     },
     {
+      "id": "ya-vuelvo",
+      "name": "Ya vuelvo",
+      "phrase": "YA\nVUELVO.",
+      "color": "#346b57",
+      "price": 12,
+      "description": "Saliste por un cafecito. Volviste con tremendo plan."
+    },
+    {
+      "id": "de-aqui-soy",
+      "name": "De aquí soy",
+      "phrase": "DE AQUÍ\nSOY.",
+      "color": "#d27228",
+      "price": 12,
+      "description": "Un poquito de orgullo, un montón de historias por llevar."
+    },
+    {
+      "id": "sin-apuro",
+      "name": "Sin apuro",
+      "phrase": "SIN\nAPURO.",
+      "color": "#537e92",
+      "price": 12,
+      "description": "Para caminar bonito, conversar largo y llegar con ganas."
+    },
+    {
+      "id": "full-corazon",
+      "name": "Full corazón",
+      "phrase": "FULL\nCORAZÓN.",
+      "color": "#bd4434",
+      "price": 12,
+      "description": "Llévala tú o regálasela a quien te alegra los días."
+    },
+    {
       "id": "tu-frase",
       "name": "Tu propia frase",
       "phrase": "A TU\nMANERA",
@@ -154,6 +186,20 @@
     "Negro"
   ],
   "config": {
+    "promotions": {
+      "coupon": {
+        "enabled": true,
+        "code": "DEUNA10",
+        "percent": 10,
+        "minSubtotal": 20,
+        "maxDiscount": 5
+      },
+      "duo": {
+        "enabled": false,
+        "totesPerGroup": 2,
+        "discount": 2
+      }
+    },
     "shipping": 3,
     "comboPins": 3,
     "comboDiscount": 1,

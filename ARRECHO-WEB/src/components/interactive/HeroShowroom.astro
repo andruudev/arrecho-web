@@ -1,0 +1,139 @@
+---
+import { totes } from '../../data/store';
+import ToteArt from '../static/ToteArt.astro';
+import '../../styles/showroom.css';
+const choices = ['que-bestia', 'de-ley', 'full-corazon'].map((id) =>
+  totes.find((tote) => tote.id === id)!,
+);
+---
+
+<arrecho-showroom
+  class="hero-showroom"
+  aria-label="Prueba el estilo de tu tote"
+>
+  <div class="showroom-stage">
+    <div class="showroom-light" aria-hidden="true"></div>
+    <span class="showroom-edition">DE AQUÍ / PARA TODOS TUS PLANES</span>
+    <div class="showroom-word" aria-hidden="true">
+      FULL
+      <br />
+      ACTITUD.
+    </div>
+    <div class="showroom-orbit" aria-hidden="true"></div>
+    <div class="showroom-tilt">
+      <div class="showroom-bag">
+        <ToteArt tote={choices[0]} uid="showroom" />
+      </div>
+      <span class="showroom-pin showroom-flower" aria-hidden="true">
+        ✿
+      </span>
+      <span class="showroom-pin showroom-sun" aria-hidden="true">
+        ☀
+      </span>
+      <span class="showroom-seal" aria-hidden="true">
+        TAN TÚ.
+        <br />
+        <small>BIEN DE AQUÍ.</small>
+      </span>
+    </div>
+    <div class="showroom-sparkles" aria-hidden="true">
+      {Array.from({ length: 8 }, () => (
+        <span>✳</span>
+      ))}
+    </div>
+    <button
+      class="showroom-spin"
+      data-showroom-control
+      data-spin
+      hidden
+      type="button"
+    >
+      Dale una vuelta <span aria-hidden="true">↻</span>
+    </button>
+    <span class="showroom-number" aria-hidden="true">
+      01 / 03
+    </span>
+  </div>
+  <div class="showroom-console">
+    <div class="showroom-console-top">
+      <span>PÓNLE TU VIBRA</span>
+      <span class="showroom-pointer-hint">
+        Mueve el cursor. Se deja querer. ↗
+      </span>
+    </div>
+    <div class="showroom-options" data-showroom-control hidden>
+      <div
+        class="showroom-designs"
+        role="group"
+        aria-label="Frase de la vista previa"
+      >
+        {choices.map((tote, i) => (
+          <button
+            type="button"
+            data-design={tote.id}
+            data-name={tote.name}
+            data-color={tote.color}
+            data-lines={JSON.stringify(tote.phrase.split('\n'))}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            <span aria-hidden="true" style={{ background: tote.color }}></span>
+            {tote.name}
+          </button>
+        ))}
+      </div>
+      <div
+        class="showroom-fabrics"
+        role="group"
+        aria-label="Tela de la vista previa"
+      >
+        <button
+          type="button"
+          data-fabric="Crudo natural"
+          aria-label="Probar tela crudo natural"
+          aria-pressed="true"
+        >
+          <span class="showroom-swatch" aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          data-fabric="Negro"
+          aria-label="Probar tela negra"
+          aria-pressed="false"
+        >
+          <span class="showroom-swatch black" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <div class="showroom-selection">
+      <p role="status" data-selection>
+        ¡Qué bestia! · Crudo natural
+      </p>
+      <a
+        data-showroom-link
+        class="text-link"
+        href="/armar-tote?tote=que-bestia"
+      >
+        Armar este diseño ↗
+      </a>
+    </div>
+    <p class="showroom-disclaimer">
+      Vista ilustrativa. Tú eliges los pines al armar tu mezcla.
+    </p>
+  </div>
+</arrecho-showroom>
+
+<script>
+  import { installShowroom } from '../../lib/showroom';
+  class ArrechoShowroom extends HTMLElement {
+    private cleanup?: () => void;
+    connectedCallback() {
+      this.cleanup ??= installShowroom(this);
+    }
+    disconnectedCallback() {
+      this.cleanup?.();
+      this.cleanup = undefined;
+    }
+  }
+  if (!customElements.get('arrecho-showroom'))
+    customElements.define('arrecho-showroom', ArrechoShowroom);
+</script>

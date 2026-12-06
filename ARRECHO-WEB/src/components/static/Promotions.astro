@@ -1,0 +1,111 @@
+---
+import { storeConfig, totes, pines } from '../../data/store';
+const promo = storeConfig.promotions;
+const regular = totes[0].price + storeConfig.comboPins * pines[0].price;
+const combo = regular - storeConfig.comboDiscount;
+---
+
+<section class="section wrap promotions-section" id="promos">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">EL ANTOJO TAMBIÉN TIENE SUS VENTAJAS</p>
+      <h2>
+        Buen gusto.
+        <br />
+        <em>Mejor mezcla.</em>
+      </h2>
+    </div>
+    <p>
+      Más personalidad en tu bolsa.
+      <br />
+      Un poquito menos en la cuenta.
+    </p>
+    <a class="text-link" href="/catalogo">
+      Buscar mi próxima tote ↗
+    </a>
+  </div>
+  <div class="promo-grid">
+    <article class="promo-card promo-combo" data-reveal>
+      <div class="promo-card-top">
+        <span>EL COMBO BACÁN</span>
+        <span aria-hidden="true">✳</span>
+      </div>
+      <h3>
+        Una tote.
+        <br />
+        Tres pines.
+        <br />
+        <em>Full tú.</em>
+      </h3>
+      <div class="promo-price">
+        <strong>${combo}</strong>
+        <span>en vez de ${regular} por separado</span>
+      </div>
+      <p>
+        Elige tu expresión o escribe tu frase. Suma {storeConfig.comboPins}{' '}
+        pines y ahorra ${storeConfig.comboDiscount} en tu tote, sin códigos.
+      </p>
+      <a class="button" href="/armar-tote?preset=solcito">
+        Armar mi combo <span>↗</span>
+      </a>
+    </article>
+    {promo.coupon.enabled && (
+      <article class="promo-card promo-coupon" data-reveal>
+        <div class="promo-card-top">
+          <span>EL CÓDIGO DEL BUEN PLAN</span>
+          <span aria-hidden="true">↗</span>
+        </div>
+        <h3>
+          Te queda bien
+          <br />
+          un <em>{promo.coupon.percent}% menos.</em>
+        </h3>
+        <p>
+          Aplica <strong>{promo.coupon.code}</strong> al preparar tu pedido.
+          Desde ${promo.coupon.minSubtotal} en productos después del combo,
+          hasta ${promo.coupon.maxDiscount} de descuento.
+        </p>
+        <div class="coupon-ticket">
+          <span>GUÁRDALO PARA TU BOLSA</span>
+          <strong>{promo.coupon.code}</strong>
+          <span>Escríbelo en el carrito</span>
+        </div>
+        <a class="text-link" href="/carrito">
+          Tengo una mezcla pendiente ↗
+        </a>
+      </article>
+    )}
+    {promo.duo.enabled && (
+      <article class="promo-card promo-duo" data-reveal>
+        <div class="promo-card-top">
+          <span>DÚO DE PANAS</span>
+          <span aria-hidden="true">♡</span>
+        </div>
+        <h3>
+          Una para ti.
+          <br />
+          Otra para <em>tu persona.</em>
+        </h3>
+        <div class="promo-price">
+          <strong>−${promo.duo.discount}</strong>
+          <span>por cada {promo.duo.totesPerGroup} totes en tu bolsa</span>
+        </div>
+        <p>
+          El descuento se aplica automáticamente. Si usas un código, elegimos el
+          ahorro más alto para ti.
+        </p>
+        <a class="text-link" href="/catalogo">
+          Armar el plan de dos ↗
+        </a>
+      </article>
+    )}
+  </div>
+  <p class="promo-terms">
+    Precios en USD. Promociones sujetas a stock. El combo se acumula con la
+    mejor promoción adicional.{' '}
+    {promo.duo.enabled &&
+      promo.coupon.enabled &&
+      'El código y el dúo no se suman entre sí. '}
+    El descuento no incluye envío. Puedes revisar todo antes de reservar.
+  </p>
+</section>

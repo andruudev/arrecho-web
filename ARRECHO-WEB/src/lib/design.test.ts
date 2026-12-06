@@ -1,17 +1,73 @@
-import {test} from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {parseDesign,designLink} from './design';
-test('shared designs preserve individual pin positions and selected fabric',()=>{const design={tote:'de-ley',variant:'Negro',counts:{sol:2,flor:0,estrella:0},points:{'sol:0':[15,28],'sol:1':[100,200]}};const url=new URL(designLink(design as any,'https://arrecho.test'));assert.deepEqual(parseDesign(url.searchParams.get('mix')),design);});
-test('untrusted shared data rejects unknown products and excessive quantities, clamps positions',()=>{assert.equal(parseDesign('{'),null);assert.equal(parseDesign(JSON.stringify({tote:'bad',variant:'Negro'})),null);assert.equal(parseDesign(JSON.stringify({tote:'de-ley',variant:'Negro',counts:{sol:6}})),null);assert.deepEqual(parseDesign(JSON.stringify({tote:'de-ley',variant:'Negro',counts:{sol:1},points:{'sol:0':[-20,500]}}))?.points['sol:0'],[0,262]);});
-test('personalized tote and pin phrases survive a shared link',()=>{
- const design={tote:'tu-frase',variant:'Negro',counts:{'tu-pin':2},points:{'tu-pin:0':[20,30] as [number,number]},customText:'De aquí, con cariño & carácter',pinTexts:{'tu-pin':'Ñaño bacán'}};
- const url=new URL(designLink(design,'https://arrecho.test'));
- assert.deepEqual(parseDesign(url.searchParams.get('mix')),design);
+import { parseDesign, designLink } from './design';
+test('shared designs preserve individual pin positions and selected fabric', () => {
+  const design = {
+    tote: 'de-ley',
+    variant: 'Negro',
+    counts: { sol: 2, flor: 0, estrella: 0 },
+    points: { 'sol:0': [15, 28], 'sol:1': [100, 200] },
+  };
+  const url = new URL(designLink(design as any, 'https://arrecho.test'));
+  assert.deepEqual(parseDesign(url.searchParams.get('mix')), design);
 });
-test('shared links reject missing or oversized custom phrases and too many pins',()=>{
- const d={tote:'tu-frase',variant:'Negro',counts:{},points:{}};
- assert.equal(parseDesign(JSON.stringify(d)),null);
- assert.equal(parseDesign(JSON.stringify({...d,customText:'a'.repeat(49)})),null);
- assert.equal(parseDesign(JSON.stringify({...d,tote:'de-ley',counts:{'tu-pin':1}})),null);
- assert.equal(parseDesign(JSON.stringify({...d,tote:'de-ley',counts:{sol:5,flor:5,estrella:5}})),null);
+test('untrusted shared data rejects unknown products and excessive quantities, clamps positions', () => {
+  assert.equal(parseDesign('{'), null);
+  assert.equal(
+    parseDesign(JSON.stringify({ tote: 'bad', variant: 'Negro' })),
+    null,
+  );
+  assert.equal(
+    parseDesign(
+      JSON.stringify({ tote: 'de-ley', variant: 'Negro', counts: { sol: 6 } }),
+    ),
+    null,
+  );
+  assert.deepEqual(
+    parseDesign(
+      JSON.stringify({
+        tote: 'de-ley',
+        variant: 'Negro',
+        counts: { sol: 1 },
+        points: { 'sol:0': [-20, 500] },
+      }),
+    )?.points['sol:0'],
+    [0, 262],
+  );
+});
+test('personalized tote and pin phrases survive a shared link', () => {
+  const design = {
+    tote: 'tu-frase',
+    variant: 'Negro',
+    counts: { 'tu-pin': 2 },
+    points: { 'tu-pin:0': [20, 30] as [number, number] },
+    customText: 'De aquí, con cariño & carácter',
+    pinTexts: { 'tu-pin': 'Ñaño bacán' },
+  };
+  const url = new URL(designLink(design, 'https://arrecho.test'));
+  assert.deepEqual(parseDesign(url.searchParams.get('mix')), design);
+});
+test('shared links reject missing or oversized custom phrases and too many pins', () => {
+  const d = { tote: 'tu-frase', variant: 'Negro', counts: {}, points: {} };
+  assert.equal(parseDesign(JSON.stringify(d)), null);
+  assert.equal(
+    parseDesign(JSON.stringify({ ...d, customText: 'a'.repeat(49) })),
+    null,
+  );
+  assert.equal(
+    parseDesign(
+      JSON.stringify({ ...d, tote: 'de-ley', counts: { 'tu-pin': 1 } }),
+    ),
+    null,
+  );
+  assert.equal(
+    parseDesign(
+      JSON.stringify({
+        ...d,
+        tote: 'de-ley',
+        counts: { sol: 5, flor: 5, estrella: 5 },
+      }),
+    ),
+    null,
+  );
 });

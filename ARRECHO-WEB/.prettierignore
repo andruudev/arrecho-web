@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.data/
+.git/
+.codex/
+.agents/
+.env*
+public/
+package-lock.json
+server/catalog.json
+*.sqlite*
