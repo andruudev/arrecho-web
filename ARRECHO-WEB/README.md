@@ -47,6 +47,8 @@ npm run dev   # otra terminal; /api se redirige al backend
 
 `npm run setup` crea `.env.local` con una contraseña aleatoria sin sobrescribir una existente. Abre ese archivo localmente, copia `ADMIN_PASSWORD` y entra en `/equipo`. El archivo y `.data/` están excluidos de Git. La sesión dura 8 horas; cambiar ADMIN_PASSWORD invalida las sesiones, y reiniciar la API conserva el acceso hasta el vencimiento. No publiques la contraseña.
 
+Para probar compras con todos los productos, ejecuta **`npm run api:demo` en lugar de `npm run api`**, junto a `npm run dev`, y abre **http://127.0.0.1:4321**. Para reservar, usa ese origen exacto (`http://127.0.0.1:4321`). Cada inicio carga al menos 50 unidades ficticias de los 36 SKU (cada tote/tela, pin y extra) en `.data/compras-demo.sqlite`. Esta base es independiente de la habitual: el comando ignora `DATABASE_URL`, `POSTGRES_URL` y `DATABASE_PATH`, solo escucha en la máquina local y rechaza ejecutarse en producción/Vercel. Conserva pedidos de prueba entre reinicios y no borra registros. Usa datos ficticios y no envíes el resumen a WhatsApp durante estas pruebas. `/equipo` usa la contraseña local existente. Para volver al inventario habitual, detén la API de demo e inicia `npm run api`. No ejecutes ambas API a la vez: comparten el puerto 4322.
+
 1. En Inventario, introduce el stock disponible por diseño/tela, pin y pack ya armado.
 2. Preparar el pedido en el checkout guarda los datos y reserva existencias, aunque el cliente no llegue a enviar el mensaje de WhatsApp. No marca el pago como realizado.
 3. Revisa pedidos nuevos y confirma manualmente conversación y pago. Cambia nuevo → confirmado → preparado → entregado, o cancela para liberar unidades.
