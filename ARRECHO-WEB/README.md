@@ -1,6 +1,6 @@
 # Arrecho · tienda Astro
 
-Tienda mobile-first con Astro, pequeñas islas Preact y API Node + SQLite. Node >=22.23.4 requerido (Node 26 recomendado).
+Tienda mobile-first con Astro, pequeñas islas Preact y API Node con SQLite local o Postgres en Vercel. Node >=22.23.4 requerido (Node 26 recomendado).
 
 ## Estructura
 - `src/data/store.ts`: modelos, productos, especificaciones y configuración pública.
@@ -30,7 +30,7 @@ Las pruebas incluyen API HTTP con base temporal, autenticación, stock y cancela
 
 ## Pedidos e inventario persistentes (segunda etapa)
 
-La web pública sigue siendo estática. La API Node + SQLite guarda pedidos y reserva stock en transacciones. El panel `/equipo` exige sesión con cookie HttpOnly; sus endpoints no exponen pedidos sin autenticación. El precio se recalcula en servidor. Cancelar un pedido devuelve sus unidades una sola vez. Las existencias iniciales son **cero**: carga unidades reales antes de abrir ventas.
+La web pública sigue siendo estática. La API Node guarda pedidos y reserva stock en transacciones. El panel `/equipo` exige sesión con cookie HttpOnly; sus endpoints no exponen pedidos sin autenticación. El precio se recalcula en servidor. Cancelar un pedido devuelve sus unidades una sola vez. Las existencias iniciales son **cero**: carga unidades reales antes de abrir ventas.
 
 Para trabajar localmente (Node >=22.23.4):
 
@@ -41,7 +41,7 @@ npm run api   # dejar en una terminal
 npm run dev   # otra terminal; /api se redirige al backend
 ```
 
-`npm run setup` crea `.env.local` con una contraseña aleatoria sin sobrescribir una existente. Abre ese archivo localmente, copia `ADMIN_PASSWORD` y entra en `/equipo`. El archivo y `.data/` están excluidos de Git. La sesión dura 8 horas; reiniciar la API invalida las sesiones. No publiques la contraseña.
+`npm run setup` crea `.env.local` con una contraseña aleatoria sin sobrescribir una existente. Abre ese archivo localmente, copia `ADMIN_PASSWORD` y entra en `/equipo`. El archivo y `.data/` están excluidos de Git. La sesión dura 8 horas; cambiar ADMIN_PASSWORD invalida las sesiones, y reiniciar la API conserva el acceso hasta el vencimiento. No publiques la contraseña.
 
 1. En Inventario, introduce el stock disponible por diseño/tela, pin y pack ya armado.
 2. Preparar el pedido en el checkout guarda los datos y reserva existencias, aunque el cliente no llegue a enviar el mensaje de WhatsApp. No marca el pago como realizado.
@@ -62,3 +62,21 @@ Antes de abrir ventas confirma políticas de privacidad/retención, condiciones 
 Las fichas `/producto/<id>` incluyen material, medidas, cuidados, preparación y preguntas frecuentes. Los campos no confirmados están identificados como pendientes. Para fotos reales añade archivos propios en `public/productos/` y completa `productDetails[id].photos` con `{src:'/productos/archivo.webp',alt:'Descripción real de la foto'}`. Mientras no existan, se muestra una ilustración claramente identificada. No se generaron fotos ficticias del producto.
 
 El personalizador permite arrastrar pines con límites o usar las flechas del teclado y elegir zonas. Guarda hasta 8 combinaciones en ese navegador y comparte enlaces que conservan diseño, tela, cantidades y posiciones. Las posiciones se incluyen en los pedidos. Los enlaces compartidos se validan antes de cargarlos.
+
+
+## Desplegar el panel y la API en Vercel
+
+El despliegue estático anterior no publicaba `server/api.mjs`: `/api/session` devolvía 404. La función `api/index.js` y las reglas de `vercel.json` ahora publican `/api/*` junto a Astro. No necesitas ejecutar `npm run api` en Vercel ni cambiar Astro a renderizado del lado del servidor.
+
+1. En el proyecto de Vercel, abre **Storage / Marketplace**, agrega una base **Neon Postgres** y conéctala al proyecto. Revisa el plan antes de aceptar. Usa una base separada para pruebas/Preview si también habilitas esos despliegues.
+2. En **Settings → Environment Variables**, comprueba la variable **DATABASE_URL** que entrega la integración. Se admite **POSTGRES_URL** como alternativa. Usa la conexión agrupada/pooler del proveedor. No copies credenciales al código ni al chat.
+3. Añade **ADMIN_PASSWORD** con una contraseña privada de al menos 12 caracteres y **PUBLIC_ORIGIN=https://arrecho.vercel.app** (o tu dominio definitivo). Habilita las variables para **Production**. Las variables de la máquina local no se suben con Git.
+4. Sube los cambios de código a GitHub y vuelve a desplegar. En Vercel, Root Directory debe apuntar a la carpeta que contiene este `package.json` y `vercel.json` (`ARRECHO-WEB` si GitHub conserva esa subcarpeta). Build: `npm run build`; output: `dist`. El `vercel.json` incluye la función y sus rutas. No hay que publicar `.env.local` ni `.data/`.
+5. Abre **https://arrecho.vercel.app/api/session**: debe responder JSON `{"authenticated":false}` antes del login. Si devuelve 503, el JSON indica si falta la base de datos o la contraseña; revisa los logs de la función para errores de conexión.
+6. Entra a **https://arrecho.vercel.app/equipo** con ADMIN_PASSWORD y carga inventario real. El esquema se crea automáticamente sin borrar tablas ni registros; las unidades iniciales son cero.
+
+El panel valida credenciales y usa sesiones guardadas en la misma base; los reinicios de funciones no borran sesiones. La limitación de intentos también se guarda en base de datos. Las reservas y cancelaciones usan transacciones; en Postgres se coordinan entre instancias. Cambiar ADMIN_PASSWORD invalida las sesiones anteriores.
+
+En Vercel la API **nunca** usa SQLite en `/tmp` ni en el directorio del despliegue. Sin DATABASE_URL/POSTGRES_URL devuelve 503 con una explicación. La base SQLite local no se migra automáticamente: si ya tienes pedidos locales, conserva la copia y realiza una migración antes de abrir producción.
+
+Las pruebas automáticas verifican el comportamiento con SQLite, el arranque de la función sin configuración, los cuerpos JSON ya procesados por Vercel y la persistencia de sesiones entre reinicios. La conexión Postgres real debe verificarse al conectar la base en Vercel; no se han utilizado credenciales de producción durante estas pruebas.

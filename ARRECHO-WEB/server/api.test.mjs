@@ -9,7 +9,7 @@ import {randomBytes} from 'node:crypto';
 test('API protects admin, reserves atomically, deduplicates retries and restores cancelled stock', {timeout:20000},async()=>{
  const folder=await mkdtemp(join(tmpdir(),'arrecho-api-test-'));
  const password=randomBytes(24).toString('hex');
- const child=spawn(process.execPath,['server/api.mjs'],{env:{...process.env,API_PORT:'0',API_HOST:'127.0.0.1',PUBLIC_ORIGIN:'',NODE_ENV:'test',DATABASE_PATH:join(folder,'test.sqlite'),ADMIN_PASSWORD:password},stdio:['ignore','pipe','pipe']});
+ const child=spawn(process.execPath,['server/api.mjs'],{env:{...process.env,API_PORT:'0',API_HOST:'127.0.0.1',PUBLIC_ORIGIN:'',DATABASE_URL:'',POSTGRES_URL:'',VERCEL:'',NODE_ENV:'test',DATABASE_PATH:join(folder,'test.sqlite'),ADMIN_PASSWORD:password},stdio:['ignore','pipe','pipe']});
  try{
   const port=await new Promise((resolve,reject)=>{child.stdout.on('data',b=>{const m=b.toString().match(/puerto (\d+)/);if(m)resolve(m[1]);});child.once('exit',c=>reject(Error('API exit '+c)));child.once('error',reject);});
   const origin=`http://127.0.0.1:${port}`;let cookie='';
