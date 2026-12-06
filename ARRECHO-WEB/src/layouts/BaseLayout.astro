@@ -1,0 +1,8 @@
+---
+import '../styles/global.css';
+import WhatsAppLink from '../components/static/WhatsAppLink.astro';
+import CartBadge from '../components/islands/CartBadge';
+const {title='Hecho de aquí. Para llevar.',description='Totes con carácter ecuatoriano y pines hechos con tapas recuperadas. Arma la tuya con Arrecho.'}=Astro.props;
+const path=Astro.url.pathname;
+---
+<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="description" content={description}/><meta name="theme-color" content="#f5f1e8"/><title>{title} — ARRECHO</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"/></head><body><a class="skip" href="#main">Saltar al contenido</a><div class="announcement">DE AQUÍ, CON CARÁCTER. <span>♻ UNA TAPA. OTRA HISTORIA.</span></div><header class="header wrap"><a href="/" class="wordmark" aria-label="Arrecho inicio">arrecho<span>®</span></a><nav aria-label="Principal"><a aria-current={path==='/catalogo'?'page':undefined} href="/catalogo">La colección</a><a aria-current={path==='/armar-tote'?'page':undefined} href="/armar-tote">Arma tu tote ↗</a><a href="/#circular">Somos circulares</a></nav><CartBadge client:load/></header><main id="main"><slot/></main><footer class="footer wrap"><a href="/" class="wordmark">arrecho®</a><p>Hecho de aquí. Para llevar.<br/><small>Proyecto académico · Ecuador</small></p><a href="/ar">Dale vida a tu tote ↗</a><span>Menos plástico. Más personalidad.</span></footer><WhatsAppLink floating /></body></html>
