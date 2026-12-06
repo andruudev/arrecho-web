@@ -14,7 +14,7 @@ export async function createDatabase({url=process.env.DATABASE_URL||process.env.
   const {Pool}=await import('pg');
   const pool=new Pool({connectionString:url,max:3,idleTimeoutMillis:10000,connectionTimeoutMillis:10000});
   pool.on('error',()=>console.error('Se perdió una conexión con Postgres.'));
-  return {...postgresQueries(pool),async transaction(fn){const client=await pool.connect();try{await client.query('BEGIN');
+  return {dialect:'postgres',...postgresQueries(pool),async transaction(fn){const client=await pool.connect();try{await client.query('BEGIN');
    // Serialize order writes across function instances, not just within one process.
    await client.query('SELECT pg_advisory_xact_lock(875329411)');
    const result=await fn(postgresQueries(client));await client.query('COMMIT');return result;

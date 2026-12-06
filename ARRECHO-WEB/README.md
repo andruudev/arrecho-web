@@ -91,3 +91,18 @@ Las pruebas automáticas verifican el comportamiento con SQLite, el arranque de 
 - El layout incluye vista previa fija en escritorio, columnas sin desbordes, controles táctiles y un acceso compacto a WhatsApp para no tapar la compra. La landing conserva únicamente la isla del badge.
 
 Después de subir estos cambios, vuelve a desplegar web **y API** juntas. En local, reinicia `npm run api` para que tome la colección y la validación nuevas. Los pedidos y las combinaciones anteriores siguen siendo compatibles.
+
+
+## Usar Supabase en Vercel
+
+La API también admite Supabase Postgres con el controlador `pg` existente. No requiere cambiar el frontend ni instalar el SDK de Supabase.
+
+1. Crea el proyecto en Supabase y conserva su contraseña de base de datos.
+2. Abre **Connect → Transaction pooler → URI**. Copia la conexión completa del pooler (puerto 6543); si contiene `[YOUR-PASSWORD]`, sustitúyelo por la contraseña de la base con codificación URL para caracteres especiales. No copies un comando `psql` ni la URL HTTPS del proyecto.
+3. Guarda esa URI como **DATABASE_URL** en Vercel, para **Production**. Si ya existía DATABASE_URL de Neon, reemplaza su valor con el de Supabase. DATABASE_URL tiene prioridad sobre POSTGRES_URL. No uses prefijos PUBLIC_.
+4. Conserva **ADMIN_PASSWORD** y **PUBLIC_ORIGIN=https://arrecho.vercel.app**. La contraseña del panel y la de la base son independientes.
+5. Sube estos cambios y redepliega. Abre `/api/session` y después `/equipo`. El backend crea las tablas y habilita Row Level Security sin políticas públicas: el rol propietario de la conexión del backend puede gestionarlas, mientras que los clientes de la Data API no obtienen acceso mediante las claves públicas. No añadas políticas públicas a pedidos ni sesiones.
+
+No hacen falta la `anon key`, la `service_role key` ni Supabase Auth para el flujo actual. El panel conserva su autenticación existente. Si utilizas un rol Postgres personalizado en lugar del propietario del proyecto, necesitará los permisos de creación/administración de estas tablas y acceso compatible con RLS.
+
+La conexión real y el certificado SSL se deben comprobar al configurar el proyecto; no se desactiva la validación de certificados en el código. No se migra automáticamente ningún dato que ya exista en Neon o SQLite: cambiar DATABASE_URL apunta a una base distinta.

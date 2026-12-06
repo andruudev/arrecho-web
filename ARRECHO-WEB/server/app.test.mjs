@@ -40,3 +40,11 @@ test('Vercel rewrite reaches real session and login endpoints with parsed JSON b
  const admin=await invoke(handler,'/api?route=admin%2Fdata','GET',undefined,cookie);assert.equal(admin.status,200);assert.ok(Array.isArray(admin.body.inventory));assert.equal(admin.body.orders.length,0);
  }finally{await db.close();await rm(dir,{recursive:true,force:true});}
 });
+test('Postgres initialization enables RLS on customer, session and inventory tables without public policies',async()=>{
+ const statements=[];
+ const tx={async exec(sql){statements.push(sql);},async run(){return {changes:1};}};
+ await createHandler({db:{dialect:'postgres',transaction:fn=>fn(tx)},catalog,password:'private-supabase-test-password'});
+ const sql=statements.join('\n');
+ for(const table of ['inventory','orders','sessions','rate_limits'])assert.match(sql,new RegExp(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`));
+ assert.doesNotMatch(sql,/CREATE POLICY/i);
+});

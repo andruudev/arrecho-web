@@ -19,6 +19,14 @@ export async function createHandler({db,catalog,password,origin=process.env.PUBL
  CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,idempotency TEXT UNIQUE NOT NULL,created TEXT NOT NULL,status TEXT NOT NULL,paid INTEGER NOT NULL DEFAULT 0,data TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,expires BIGINT NOT NULL);
  CREATE TABLE IF NOT EXISTS rate_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,expires BIGINT NOT NULL);`);
+ // Supabase can expose public-schema tables through its Data API.
+ // No browser policies: only the owning backend role may access these tables.
+ if(db.dialect==='postgres')await tx.exec(`
+ ALTER TABLE inventory ENABLE ROW LEVEL SECURITY;
+ ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+ ALTER TABLE rate_limits ENABLE ROW LEVEL SECURITY;
+ `);
  for(const t of catalog.totes)for(const v of catalog.variants)await tx.run('INSERT INTO inventory VALUES(?,?,0) ON CONFLICT(sku) DO NOTHING',`${t.id}:${v}`,`${t.name} · ${v}`);
  for(const p of [...catalog.pines,...catalog.extras])await tx.run('INSERT INTO inventory VALUES(?,?,0) ON CONFLICT(sku) DO NOTHING',p.id,p.name);
  });
