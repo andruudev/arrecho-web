@@ -13,7 +13,7 @@ Tienda mobile-first con Astro, pequeñas islas Preact y API Node con SQLite loca
 - `src/pages/`: inicio, catálogo, fichas, personalizador, carrito, AR y equipo.
 - `server/`: API, reglas de pedidos e inventario SQLite, catálogo generado y pruebas.
 
-La landing solo hidrata el badge; no carga cámara, panel ni personalizador. Las transiciones básicas usan CSS; las interacciones avanzadas de portada, catálogo y armador cargan GSAP bajo demanda y respetan movimiento reducido. Se conserva el estilo crema, naranja y verde. Las fuentes usan `display=swap`; se pueden alojar localmente.
+La landing solo hidrata el badge; no carga cámara, panel ni personalizador. Las transiciones básicas usan CSS; las interacciones avanzadas de portada, catálogo y armador cargan GSAP bajo demanda y respetan movimiento reducido. La interfaz usa la paleta corporativa: verde `#499B15`, naranja `#F97A01`, amarillo `#FDD269` y crema `#FFF5A3`, con tonos derivados para fondos y texto accesible. Los colores de estampados y telas se conservan. Las fuentes se sirven localmente con `font-display: swap`.
 
 ## Configuración comercial pendiente
 

@@ -15,7 +15,7 @@
   aspect-ratio: 4/5;
   max-width: 520px;
   margin: auto;
-  background: #e9e5d8;
+  background: var(--surface-warm);
   overflow: hidden;
   border-radius: 8px;
   isolation: isolate;
@@ -33,9 +33,9 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #d5cebd66 1px, transparent 1px),
-    linear-gradient(#d5cebd66 1px, transparent 1px),
-    radial-gradient(ellipse at center, #fff9eb, transparent 70%);
+    linear-gradient(90deg, #d7cc9266 1px, transparent 1px),
+    linear-gradient(#d7cc9266 1px, transparent 1px),
+    radial-gradient(ellipse at center, var(--cream), transparent 70%);
   background-size:
     40px 40px,
     40px 40px,
@@ -64,8 +64,8 @@
 .ar-stage-caption {
   position: absolute;
   z-index: 2;
-  background: #f5f1e8df;
-  color: var(--green);
+  background: #fffbeded;
+  color: var(--green-ink);
   pointer-events: none;
 }
 .ar-mode-label {
@@ -92,7 +92,7 @@
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: #f5f1e8df;
+  background: #fffbeded;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -122,7 +122,7 @@
 .ar-controls .field select {
   width: 100%;
   min-width: 0;
-  border: 1px solid #aaa99e;
+  border: 1px solid var(--control-line);
   padding: 12px;
   background: var(--paper);
   font-size: 16px;
@@ -145,13 +145,13 @@
   min-height: 48px;
 }
 .ar-fabric-choices .active {
-  color: var(--green);
-  background: #e3e8d9;
-  border-color: var(--green);
+  color: var(--green-ink);
+  background: var(--green-soft);
+  border-color: var(--green-ink);
 }
 .ar-pin-summary {
   padding: 14px 16px;
-  background: #e3e8d9;
+  background: var(--green-soft);
   font-size: 12px;
   margin-top: 18px;
 }
@@ -180,7 +180,7 @@
   width: 100%;
   min-width: 0;
   height: 32px;
-  accent-color: var(--green);
+  accent-color: var(--green-ink);
   touch-action: pan-y;
 }
 .ar-position-controls .stock-retry {

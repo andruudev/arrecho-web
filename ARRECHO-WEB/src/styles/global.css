@@ -1,10 +1,20 @@
+/* Brand palette. Darker text tones keep the bright brand colors readable. */
 :root {
-  --paper: #f5f1e8;
-  --ink: #25271f;
-  --orange: #ef5933;
-  --green: #284d3c;
-  --line: #d6d2c7;
-  --muted: #626459;
+  --green: #499b15;
+  --orange: #f97a01;
+  --yellow: #fdd269;
+  --cream: #fff5a3;
+  --paper: #fffbed;
+  --surface: #fffdf4;
+  --surface-warm: #fff0c5;
+  --green-soft: #eaf2d6;
+  --green-ink: #30660f;
+  --orange-ink: #a74700;
+  --orange-hover: #ed7000;
+  --ink: #202418;
+  --line: #d7cc92;
+  --control-line: #8a815a;
+  --muted: #5d5c40;
 }
 * {
   box-sizing: border-box;
@@ -52,7 +62,8 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid var(--orange);
+  outline: 3px solid var(--ink);
+  box-shadow: 0 0 0 4px var(--surface);
   outline-offset: 4px;
 }
 img,
@@ -87,7 +98,7 @@ h3 {
 h1 em,
 h2 em {
   font-style: normal;
-  color: var(--orange);
+  color: var(--green);
 }
 p {
   line-height: 1.75;
@@ -157,7 +168,7 @@ button {
 .announcement {
   padding: 10px 20px;
   background: var(--green);
-  color: white;
+  color: var(--ink);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -197,7 +208,7 @@ button {
 }
 .header a:hover,
 .text-link:hover {
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 [aria-current='page'] {
   text-decoration: underline;
@@ -232,7 +243,7 @@ button {
 }
 .button {
   background: var(--orange);
-  color: white;
+  color: var(--ink);
   border: 1px solid transparent;
   padding: 16px 22px;
   min-height: 50px;
@@ -246,8 +257,8 @@ button {
   line-height: 1.5;
 }
 .button:hover {
-  background: #c73f1d;
-  color: white;
+  background: var(--orange-hover);
+  color: var(--ink);
 }
 .full {
   width: 100%;
@@ -262,7 +273,7 @@ button {
 }
 .choice {
   background: transparent;
-  border: 1px solid #aaa99d;
+  border: 1px solid var(--control-line);
   padding: 10px 14px;
   min-height: 44px;
   font-size: 12px;
@@ -270,17 +281,17 @@ button {
 }
 .choice.active {
   background: var(--green);
-  color: white;
-  border-color: var(--green);
+  color: var(--ink);
+  border-color: var(--green-ink);
 }
 .button-whatsapp,
 .whatsapp-link {
   background: var(--green);
-  color: var(--paper);
+  color: var(--ink);
 }
 .button-whatsapp:hover,
 .whatsapp-link:hover {
-  background: #1c382c;
+  background: var(--green-ink);
   color: white;
 }
 .whatsapp-link {
@@ -304,7 +315,7 @@ button {
   z-index: 15;
   border-radius: 50px;
   box-shadow: 0 5px 20px #152e3030;
-  border: 1px solid #f5f1e835;
+  border: 1px solid var(--green-ink);
 }
 body[data-page='/armar-tote'] .whatsapp-floating,
 body[data-page='/carrito'] .whatsapp-floating {
@@ -348,12 +359,12 @@ body[data-page='/carrito'] .whatsapp-floating span {
 }
 .hero-note > span {
   font-size: 28px;
-  color: var(--green);
+  color: var(--green-ink);
 }
 .hero-art {
   height: 540px;
   position: relative;
-  background: #e9e4d7;
+  background: var(--surface-warm);
   border-radius: 48% 48% 3px 3px;
   overflow: hidden;
   isolation: isolate;
@@ -361,7 +372,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 .orbit {
   position: absolute;
   inset: 70px 30px;
-  border: 1px solid #c9c3b4;
+  border: 1px solid var(--line);
   border-radius: 50%;
   transform: rotate(-28deg);
 }
@@ -395,8 +406,8 @@ body[data-page='/carrito'] .whatsapp-floating span {
 .pin-one {
   right: 12%;
   top: 43%;
-  background: #d3db72;
-  color: var(--green);
+  background: var(--yellow);
+  color: var(--green-ink);
   font-size: 48px;
   width: 64px;
   height: 64px;
@@ -405,8 +416,8 @@ body[data-page='/carrito'] .whatsapp-floating span {
 .pin-two {
   right: 10%;
   top: 59%;
-  background: #8a79ad;
-  color: #fff5d6;
+  background: var(--orange);
+  color: var(--ink);
   font-size: 36px;
   width: 50px;
   height: 50px;
@@ -427,7 +438,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
   font-size: 30px;
   font-weight: 900;
   line-height: 1.3;
-  color: var(--green);
+  color: var(--green-ink);
 }
 .stamp small {
   font-size: 9px;
@@ -442,7 +453,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 }
 .ticker {
   background: var(--orange);
-  color: #fff6e7;
+  color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
   padding: 15px 0;
@@ -486,7 +497,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 .product-image {
   position: relative;
   height: 340px;
-  background: #eae4d7;
+  background: var(--surface-warm);
   overflow: hidden;
 }
 .product-image svg {
@@ -495,10 +506,10 @@ body[data-page='/carrito'] .whatsapp-floating span {
   transition: transform 0.25s;
 }
 .tone-1 {
-  background: #e1e6d9;
+  background: var(--green-soft);
 }
 .tone-2 {
-  background: #e8e1ed;
+  background: var(--cream);
 }
 .product-tag {
   position: absolute;
@@ -547,10 +558,11 @@ body[data-page='/carrito'] .whatsapp-floating span {
   border: 1px solid var(--line);
   padding: 28px;
   margin-top: 38px;
+  background: var(--cream);
 }
 .own-phrase-banner > span {
   font-size: 38px;
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 .own-phrase-banner h3 {
   margin: 0 0 5px;
@@ -567,7 +579,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 }
 .circular {
   background: var(--green);
-  color: #fff5e2;
+  color: var(--ink);
 }
 .circular-inner {
   display: grid;
@@ -576,7 +588,13 @@ body[data-page='/carrito'] .whatsapp-floating span {
   padding-block: 70px;
 }
 .circular h2 em {
-  color: #d4dd88;
+  color: var(--cream);
+}
+.circular .text-link:hover,
+.receipt-card .text-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .circular p {
   max-width: 440px;
@@ -595,7 +613,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 .metrics strong span {
   font-size: 25px;
   margin-left: 12px;
-  color: #d4dd88;
+  color: var(--ink);
 }
 .metrics p {
   font-size: 12px;
@@ -603,7 +621,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 .metrics small {
   font-size: 10px;
   align-self: center;
-  color: #e2e9cf;
+  color: var(--ink);
 }
 .ar-teaser {
   display: grid;
@@ -629,7 +647,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
   font:
     700 42px/1 'Barlow Condensed',
     sans-serif;
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 .steps h3 {
   font-size: 15px;
@@ -643,7 +661,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
   align-items: center;
   gap: 32px;
   padding-block: 35px;
-  background: #e6e8d8;
+  background: var(--yellow);
   margin-bottom: 70px;
   max-width: 1264px;
   width: calc(100% - 2 * clamp(20px, 4.5vw, 64px));
@@ -651,7 +669,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 }
 .caps-icon {
   font-size: 70px;
-  color: var(--green);
+  color: var(--green-ink);
   flex-shrink: 0;
 }
 .caps-banner h2 {
@@ -726,12 +744,12 @@ body[data-page='/carrito'] .whatsapp-floating span {
   align-items: center;
   gap: 25px;
   padding: 9px 16px;
-  background: #e3e7d9;
+  background: var(--green-soft);
   font-size: 12px;
   font-weight: 700;
 }
 .bundle-pill > span {
-  color: var(--green);
+  color: var(--green-ink);
   font-size: 20px;
 }
 .builder {
@@ -747,7 +765,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
   min-width: 0;
 }
 .preview-card {
-  background: #e9e4d7;
+  background: var(--surface-warm);
   padding: 20px 24px 16px;
 }
 .preview-caption,
@@ -831,12 +849,12 @@ body[data-page='/carrito'] .whatsapp-floating span {
   position: absolute;
   width: 14.07%;
   height: 12.67%;
-  background: #d5de83;
+  background: var(--yellow);
   border-radius: 50%;
   display: grid;
   place-items: center;
   font-size: 26px;
-  color: var(--green);
+  color: var(--green-ink);
   box-shadow: 2px 3px 0 #0003;
   padding: 2px;
 }
@@ -888,7 +906,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
   font:
     700 22px/1.3 'Barlow Condensed',
     sans-serif;
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 .control-heading h2 {
   font:
@@ -920,8 +938,8 @@ body[data-page='/carrito'] .whatsapp-floating span {
   font-weight: 600;
 }
 .expression-choice.active {
-  background: #e4e8dc;
-  border-color: var(--green);
+  background: var(--green-soft);
+  border-color: var(--green-ink);
 }
 .expression-dot {
   height: 10px;
@@ -938,7 +956,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #eae6db;
+  background: var(--surface-warm);
   border: 1px solid transparent;
   margin-top: 12px;
   padding: 16px;
@@ -946,7 +964,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 }
 .custom-choice > span:first-child {
   font-size: 26px;
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 .custom-choice > span:last-child {
   margin-left: auto;
@@ -960,8 +978,8 @@ body[data-page='/carrito'] .whatsapp-floating span {
   color: var(--muted);
 }
 .custom-choice.active {
-  border-color: var(--green);
-  background: #e4e8dc;
+  border-color: var(--green-ink);
+  background: var(--green-soft);
 }
 .phrase-editor {
   padding: 5px 0;
@@ -977,7 +995,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 .field textarea {
   min-width: 0;
   width: 100%;
-  border: 1px solid #aaa99e;
+  border: 1px solid var(--control-line);
   background: var(--paper);
   padding: 12px;
   min-height: 46px;
@@ -1016,7 +1034,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
   font-size: 12px;
 }
 .fabric-choice.active {
-  border-color: var(--green);
+  border-color: var(--green-ink);
 }
 .fabric-choice > span:last-child {
   margin-left: auto;
@@ -1042,8 +1060,8 @@ body[data-page='/carrito'] .whatsapp-floating span {
   padding: 15px;
 }
 .pin-option.selected {
-  border-color: #899882;
-  background: #edf0e5;
+  border-color: var(--control-line);
+  background: var(--green-soft);
 }
 .pin-option-top {
   display: grid;
@@ -1055,11 +1073,11 @@ body[data-page='/carrito'] .whatsapp-floating span {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #d5de83;
+  background: var(--yellow);
   display: grid;
   place-items: center;
   font-size: 30px;
-  color: var(--green);
+  color: var(--green-ink);
   line-height: 1;
 }
 .pin-word {
@@ -1104,7 +1122,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
   height: 36px;
   padding: 0;
   background: var(--paper);
-  border: 1px solid #aaa99e;
+  border: 1px solid var(--control-line);
   font-size: 19px;
   line-height: 1;
 }
@@ -1120,7 +1138,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
   width: 100%;
   max-width: 210px;
   background: transparent;
-  border: 1px solid #aaa99e;
+  border: 1px solid var(--control-line);
   padding: 7px 24px 7px 8px;
   font-size: 11px;
   min-height: 36px;
@@ -1131,7 +1149,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 }
 .progress {
   padding: 18px;
-  background: #e4e8d9;
+  background: var(--green-soft);
   font-size: 12px;
 }
 .combo-heading {
@@ -1148,7 +1166,7 @@ body[data-page='/carrito'] .whatsapp-floating span {
 progress {
   width: 100%;
   height: 8px;
-  accent-color: var(--green);
+  accent-color: var(--green-ink);
 }
 .builder-purchase {
   padding-top: 8px;
@@ -1187,11 +1205,11 @@ progress {
 .notice {
   font-size: 12px;
   padding: 16px;
-  background: #e7e4db;
+  background: var(--surface-warm);
   line-height: 1.8;
 }
 .success {
-  color: var(--green);
+  color: var(--green-ink);
   font-size: 12px;
 }
 .error {
@@ -1238,11 +1256,11 @@ progress {
 }
 .extra-art {
   height: 140px;
-  background: #e5e8d8;
+  background: var(--green-soft);
   display: grid;
   place-items: center;
   font-size: 50px;
-  color: var(--green);
+  color: var(--green-ink);
   margin-bottom: 25px;
 }
 .extra-card > p {
@@ -1296,7 +1314,7 @@ progress {
   border: 1px solid var(--line);
 }
 .in-stock {
-  color: var(--green);
+  color: var(--green-ink);
 }
 .out-stock {
   color: #6d4831;
@@ -1364,7 +1382,7 @@ progress {
   padding: 8px 0;
 }
 .summary-box {
-  background: #e9e5db;
+  background: var(--surface-warm);
   padding: 28px;
   min-width: 0;
 }
@@ -1388,7 +1406,7 @@ progress {
   font-size: 13px;
 }
 .totals .grand {
-  border-top: 1px solid #bbb;
+  border-top: 1px solid var(--line);
   padding-top: 18px;
   font-size: 22px;
   font-weight: 700;
@@ -1432,7 +1450,7 @@ progress {
 .team-toolbar select {
   padding: 12px;
   background: var(--paper);
-  border: 1px solid #aaa99e;
+  border: 1px solid var(--control-line);
 }
 .team-stats {
   display: grid;
@@ -1441,7 +1459,7 @@ progress {
   margin: 30px 0;
 }
 .team-stats > div {
-  background: #e5e8da;
+  background: var(--green-soft);
   padding: 25px;
   display: grid;
   gap: 8px;
@@ -1475,23 +1493,23 @@ progress {
 .status-pill {
   padding: 5px 10px;
   border-radius: 30px;
-  background: #e5e8da;
+  background: var(--green-soft);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
 .status-cancelado {
-  background: #ecd8cc;
+  background: var(--surface-warm);
 }
 .status-entregado {
   background: var(--green);
-  color: white;
+  color: var(--ink);
 }
 .team-panel {
   padding-bottom: 30px;
 }
 input[type='checkbox'] {
-  accent-color: var(--green);
+  accent-color: var(--green-ink);
   width: 17px;
   height: 17px;
   vertical-align: middle;
@@ -1528,7 +1546,7 @@ input[type='checkbox'] {
   }
   .expression-choice:hover,
   .fabric-choice:hover {
-    background: #eae7dd;
+    background: var(--cream);
   }
   .extra-card:hover {
     transform: translateY(-4px);
@@ -2413,7 +2431,7 @@ input[type='checkbox'] {
   min-width: 0;
   min-height: 46px;
   background: var(--paper);
-  border: 1px solid #aaa99e;
+  border: 1px solid var(--control-line);
   padding: 11px;
   font-size: 14px;
 }
@@ -2451,7 +2469,7 @@ input[type='checkbox'] {
   border-bottom: 1px solid;
   font-size: 11px;
   font-weight: 600;
-  color: var(--green);
+  color: var(--green-ink);
   line-height: 1.5;
   cursor: pointer;
 }
@@ -2482,7 +2500,7 @@ input[type='checkbox'] {
 }
 .availability-notice p {
   padding: 14px;
-  background: #e9e5d6;
+  background: var(--surface-warm);
   font-size: 12px;
   line-height: 1.7;
   margin-bottom: 15px;
@@ -2575,17 +2593,17 @@ arrecho-marquee.marquee {
   height: 36px;
   display: grid;
   place-items: center;
-  border: 1px solid #ffffff70;
+  border: 1px solid var(--ink);
   background: var(--orange);
   box-shadow: 0 0 0 8px var(--orange);
-  color: var(--paper);
+  color: var(--ink);
   border-radius: 50%;
   font-size: 14px;
   line-height: 1;
   z-index: 2;
 }
 .marquee-toggle:focus-visible {
-  outline-color: var(--paper);
+  outline-color: var(--ink);
 }
 .marquee[data-paused='true'] .marquee-track {
   animation-play-state: paused;
@@ -2638,12 +2656,12 @@ arrecho-marquee.marquee {
   gap: 18px;
   font-size: 11px;
   font-weight: 700;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--orange);
   margin-top: 22px;
   padding-bottom: 7px;
 }
 .hero-promo-link > span {
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 .hero-promo-link + .hero-note {
   margin-top: 16px;
@@ -2670,16 +2688,16 @@ arrecho-marquee.marquee {
 }
 .promo-combo {
   background: var(--orange);
-  color: var(--paper);
+  color: var(--ink);
 }
 .promo-coupon {
-  background: #e7ebdf;
-  border: 1px solid #cbd2bf;
-  color: var(--green);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  color: var(--green-ink);
 }
 .promo-duo {
   background: var(--green);
-  color: var(--paper);
+  color: var(--ink);
 }
 .promo-card-top {
   display: flex;
@@ -2710,13 +2728,13 @@ arrecho-marquee.marquee {
   font-style: normal;
 }
 .promo-combo h3 em {
-  color: #ffdc99;
+  color: var(--ink);
 }
 .promo-coupon h3 em {
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 .promo-duo h3 em {
-  color: #d4dd88;
+  color: var(--ink);
 }
 .promo-card p {
   font-size: 13px;
@@ -2752,8 +2770,8 @@ arrecho-marquee.marquee {
 .coupon-ticket {
   display: grid;
   gap: 7px;
-  border: 1px dashed #889c7f;
-  background: #f5f1e8b0;
+  border: 1px dashed var(--control-line);
+  background: var(--surface);
   padding: 20px 24px;
   margin-bottom: 24px;
   align-self: start;
@@ -2782,13 +2800,13 @@ arrecho-marquee.marquee {
   gap: 17px;
   flex-wrap: wrap;
   padding: 18px 22px;
-  background: #e5e9d9;
+  background: var(--green-soft);
   font-size: 12px;
   margin-bottom: 24px;
 }
 .catalog-promo-strip > span:first-child {
   font-size: 26px;
-  color: var(--green);
+  color: var(--green-ink);
   line-height: 1;
 }
 .catalog-promo-strip > span:last-child {
@@ -2827,12 +2845,12 @@ arrecho-marquee.marquee {
   font-size: 9px;
 }
 .checkout-path .current {
-  color: var(--green);
+  color: var(--green-ink);
 }
 .checkout-path .current b {
-  color: var(--paper);
+  color: var(--ink);
   background: var(--green);
-  border-color: var(--green);
+  border-color: var(--green-ink);
 }
 .checkout-v2 {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
@@ -2860,8 +2878,8 @@ arrecho-marquee.marquee {
 }
 .checkout-v2 .cart-item {
   padding: 23px;
-  background: #ece7dd;
-  border: 1px solid #e0dacd;
+  background: var(--surface-warm);
+  border: 1px solid var(--line);
   border-radius: 6px;
   margin-bottom: 16px;
 }
@@ -2873,7 +2891,7 @@ arrecho-marquee.marquee {
 }
 .cart-mini {
   height: 108px;
-  background: #e1d9c8;
+  background: var(--yellow);
   display: grid;
   place-items: center;
   border-radius: 4px;
@@ -2923,7 +2941,7 @@ arrecho-marquee.marquee {
 }
 .mini-extra {
   font-size: 29px;
-  color: var(--green);
+  color: var(--green-ink);
   text-align: center;
 }
 .cart-item-title {
@@ -2953,8 +2971,8 @@ arrecho-marquee.marquee {
 .combo-chip {
   display: inline-block;
   padding: 4px 9px;
-  background: #dce4cc;
-  color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-ink);
   font-size: 9px;
   font-weight: 600;
   border-radius: 30px;
@@ -2964,7 +2982,7 @@ arrecho-marquee.marquee {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-top: 1px solid #d8d1c2;
+  border-top: 1px solid var(--line);
   padding-top: 17px;
   margin-top: 18px;
 }
@@ -2979,7 +2997,7 @@ arrecho-marquee.marquee {
 }
 .cart-pins summary {
   cursor: pointer;
-  color: var(--green);
+  color: var(--green-ink);
   padding-block: 5px;
 }
 .cart-pins ul {
@@ -2990,7 +3008,7 @@ arrecho-marquee.marquee {
 .cart-pins li {
   display: grid;
   gap: 3px;
-  border-left: 2px solid #b5bfa6;
+  border-left: 2px solid var(--line);
   padding: 6px 0 6px 12px;
   margin-bottom: 10px;
 }
@@ -3012,7 +3030,7 @@ arrecho-marquee.marquee {
   padding: 20px 0;
   margin-top: 28px;
   font-size: 10px;
-  color: var(--green);
+  color: var(--green-ink);
 }
 .cart-upsell {
   margin-top: 35px;
@@ -3036,7 +3054,7 @@ arrecho-marquee.marquee {
 }
 .upsell-grid > article > span {
   font-size: 24px;
-  color: var(--green);
+  color: var(--green-ink);
 }
 .upsell-grid h4 {
   font-size: 13px;
@@ -3064,9 +3082,9 @@ arrecho-marquee.marquee {
   display: none;
 }
 .checkout-summary-card {
-  background: #ece8dd;
+  background: var(--surface-warm);
   padding: 29px;
-  border: 1px solid #e0dacd;
+  border: 1px solid var(--line);
   border-radius: 6px;
 }
 .checkout-summary-card > .eyebrow {
@@ -3098,15 +3116,15 @@ arrecho-marquee.marquee {
   text-transform: uppercase;
   letter-spacing: 1px;
   background: transparent;
-  border: 1px solid #aaa99e;
+  border: 1px solid var(--control-line);
   padding: 10px 12px;
   border-radius: 0;
 }
 .coupon-input-row > .choice {
   font-size: 11px;
   background: var(--green);
-  color: var(--paper);
-  border-color: var(--green);
+  color: var(--ink);
+  border-color: var(--green-ink);
   padding: 10px 13px;
 }
 .coupon-box p {
@@ -3128,7 +3146,7 @@ arrecho-marquee.marquee {
   font:
     700 23px/1 'Barlow Condensed',
     sans-serif;
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 .delivery-heading > h3 {
   font-size: 15px;
@@ -3149,12 +3167,12 @@ arrecho-marquee.marquee {
   text-align: left;
 }
 .delivery-choice.active {
-  border-color: var(--green);
-  background: #e2e7d7;
+  border-color: var(--green-ink);
+  background: var(--green-soft);
 }
 .delivery-choice > span:first-child {
   font-size: 24px;
-  color: var(--green);
+  color: var(--green-ink);
   line-height: 1;
 }
 .delivery-choice > span:nth-child(2) {
@@ -3170,7 +3188,7 @@ arrecho-marquee.marquee {
 }
 .delivery-choice > span:last-child {
   margin-left: auto;
-  color: var(--green);
+  color: var(--green-ink);
   font-size: 13px;
 }
 .checkout-summary-card .field {
@@ -3182,12 +3200,12 @@ arrecho-marquee.marquee {
   padding-top: 5px;
 }
 .totals .discount-row {
-  color: var(--green);
+  color: var(--green-ink);
 }
 .savings-pill {
   padding: 12px 15px;
-  background: #dfe7ce;
-  color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-ink);
   font-size: 12px;
   text-align: center;
   font-weight: 600;
@@ -3211,7 +3229,7 @@ arrecho-marquee.marquee {
 }
 .checkout-empty > span {
   font-size: 65px;
-  color: var(--orange);
+  color: var(--orange-ink);
   line-height: 1;
   display: block;
   margin-bottom: 24px;
@@ -3232,23 +3250,23 @@ arrecho-marquee.marquee {
 .receipt-card {
   padding: 35px;
   background: var(--green);
-  color: var(--paper);
+  color: var(--ink);
   border-radius: 6px;
   min-width: 0;
 }
 .receipt-card > .eyebrow {
   font-size: 9px;
-  color: #d7dfc6;
+  color: var(--ink);
 }
 .receipt-mark {
   display: grid;
   place-items: center;
   width: 52px;
   height: 52px;
-  border: 1px solid #a4b78f;
+  border: 1px solid var(--ink);
   border-radius: 50%;
   font-size: 24px;
-  color: #d4dd88;
+  color: var(--ink);
   margin-bottom: 25px;
 }
 .receipt-card > h2 {
@@ -3262,7 +3280,7 @@ arrecho-marquee.marquee {
   gap: 10px;
   padding-block: 22px;
   margin: 22px 0;
-  border-block: 1px solid #ffffff35;
+  border-block: 1px solid var(--ink);
 }
 .receipt-code > span:first-child {
   font-size: 9px;
@@ -3283,29 +3301,32 @@ arrecho-marquee.marquee {
   font-size: 20px;
 }
 .receipt-card .saving-note {
-  color: #d4dd88;
+  color: var(--ink);
 }
 .receipt-card .button-whatsapp {
   background: var(--orange);
-  color: white;
+  color: var(--ink);
   font-size: 12px;
   gap: 12px;
 }
+.receipt-card .button-whatsapp:hover {
+  background: var(--orange-hover);
+}
 .receipt-copy {
   margin-top: 12px;
-  border-color: #bfc9b2;
-  color: var(--paper);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 .receipt-card .checkout-hint {
   font-size: 10px;
-  color: #d6dfcb;
+  color: var(--ink);
   margin-top: 22px;
 }
 .receipt-card .stock-retry {
   color: inherit;
 }
 .receipt-card .notice {
-  background: #f5f1e8;
+  background: var(--paper);
   color: var(--ink);
 }
 .receipt-detail {
@@ -3319,7 +3340,7 @@ arrecho-marquee.marquee {
   font-size: 21px;
 }
 .receipt-detail .order-preview {
-  background: #eae5d9;
+  background: var(--surface-warm);
   border: 1px solid var(--line);
   font-size: 11px;
   padding: 25px;
@@ -3594,11 +3615,11 @@ arrecho-marquee.marquee {
   font-size: 10px;
   min-width: 19px;
   height: 19px;
-  background: #e0e5d6;
+  background: var(--green-soft);
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: var(--green);
+  color: var(--green-ink);
 }
 .save-product {
   margin: 12px 0;
@@ -3618,9 +3639,9 @@ arrecho-marquee.marquee {
   line-height: 1;
 }
 .save-product-button.is-saved {
-  background: #e3e8d9;
-  color: var(--green);
-  border-color: #9aa88b;
+  background: var(--green-soft);
+  color: var(--green-ink);
+  border-color: var(--control-line);
 }
 .save-product .error {
   font-size: 10px;
@@ -3651,11 +3672,10 @@ arrecho-marquee.marquee {
 }
 .saved-toolbar > button.active {
   background: var(--green);
-  border-color: var(--green);
-  color: var(--paper);
+  border-color: var(--green-ink);
+  color: var(--ink);
 }
 .saved-toolbar > button > span {
-  opacity: 0.75;
   font-size: 10px;
 }
 .saved-toolbar > .text-link {
@@ -3677,13 +3697,13 @@ arrecho-marquee.marquee {
 .saved-card {
   border: 1px solid var(--line);
   min-width: 0;
-  background: #f0ece2;
+  background: var(--surface-warm);
 }
 .saved-art {
   height: 255px;
   display: grid;
   place-items: end center;
-  background: #e9e4d7;
+  background: var(--surface-warm);
   padding: 65px 30px 28px;
   overflow: hidden;
 }
@@ -3732,8 +3752,8 @@ arrecho-marquee.marquee {
   height: 30px;
   font-size: 22px;
   border-radius: 50%;
-  background: #d5de83;
-  color: var(--green);
+  background: var(--yellow);
+  color: var(--green-ink);
   box-shadow: 2px 3px #0002;
 }
 .saved-art.black .saved-tote {
@@ -3746,7 +3766,7 @@ arrecho-marquee.marquee {
 .saved-extra {
   font-size: 70px;
   align-self: center;
-  color: var(--green);
+  color: var(--green-ink);
 }
 .saved-card-body {
   padding: 25px;
@@ -3832,7 +3852,7 @@ arrecho-marquee.marquee {
   display: block;
   font-size: 60px;
   line-height: 1;
-  color: var(--orange);
+  color: var(--orange-ink);
   margin-bottom: 25px;
 }
 .saved-empty h2 {
@@ -3856,7 +3876,7 @@ arrecho-marquee.marquee {
   gap: 60px;
   margin-top: 50px;
   padding: 40px;
-  background: #e3e8d9;
+  background: var(--green-soft);
 }
 .repeat-mix h2 {
   font-size: 48px;
@@ -3877,7 +3897,7 @@ arrecho-marquee.marquee {
   display: grid;
   gap: 5px;
   padding: 13px 0;
-  border-bottom: 1px solid #bdc7b0;
+  border-bottom: 1px solid var(--line);
 }
 .repeat-mix li strong {
   font-size: 13px;
@@ -4073,7 +4093,7 @@ arrecho-marquee.marquee {
   padding: 14px 18px;
   margin-block: 12px;
   background: var(--paper);
-  border: 1px solid #b5bfa6;
+  border: 1px solid var(--line);
   box-shadow: 0 5px 18px #25271f12;
   max-height: 30vh;
   overflow: auto;
@@ -4111,14 +4131,14 @@ arrecho-marquee.marquee {
   text-align: left;
   gap: 10px;
   min-width: 0;
-  background: #e8ecdf;
-  border: 1px solid #c9d2ba;
+  background: var(--green-soft);
+  border: 1px solid var(--line);
   padding: 14px;
   min-height: 180px;
 }
 .preset-choice > span {
   font-size: 25px;
-  color: var(--green);
+  color: var(--green-ink);
   line-height: 1.1;
 }
 .preset-choice strong {
@@ -4140,8 +4160,8 @@ arrecho-marquee.marquee {
   gap: 20px;
   padding: 18px 22px;
   margin-bottom: 30px;
-  background: #e4e9d8;
-  border: 1px solid #bcc8ac;
+  background: var(--green-soft);
+  border: 1px solid var(--line);
 }
 .edit-banner strong {
   font-size: 16px;
@@ -4177,8 +4197,8 @@ arrecho-marquee.marquee {
 .inventory-flag {
   display: inline-block;
   font-size: 10px;
-  color: var(--green);
-  background: #e3ead7;
+  color: var(--green-ink);
+  background: var(--green-soft);
   padding: 5px 9px;
 }
 .inventory-flag.empty {
@@ -4187,12 +4207,12 @@ arrecho-marquee.marquee {
 }
 .inventory-flag.low {
   color: #73500e;
-  background: #f0e8c9;
+  background: var(--cream);
 }
 @media (hover: hover) {
   .preset-choice:hover {
-    border-color: var(--green);
-    background: #dde5cd;
+    border-color: var(--green-ink);
+    background: var(--green-soft);
   }
 }
 @media (max-width: 1050px) and (min-width: 681px) {

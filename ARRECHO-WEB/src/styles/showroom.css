@@ -1,9 +1,9 @@
 .hero-showroom {
   display: block;
   min-width: 0;
-  border: 1px solid #dcd7c9;
+  border: 1px solid var(--line);
   border-radius: 48% 48% 8px 8px / 35% 35% 8px 8px;
-  background: #e9e5d8;
+  background: var(--yellow);
   isolation: isolate;
 }
 .hero-showroom [hidden] {
@@ -15,7 +15,11 @@
   overflow: hidden;
   border-radius: 48% 48% 0 0;
   perspective: 950px;
-  background: radial-gradient(ellipse at 50% 30%, #f7f3e7 0, #e8e3d4 65%);
+  background: radial-gradient(
+    ellipse at 50% 30%,
+    var(--cream) 0,
+    var(--yellow) 65%
+  );
 }
 .showroom-light {
   position: absolute;
@@ -37,7 +41,7 @@
 .showroom-word {
   position: absolute;
   inset: 20% 0 auto;
-  color: #284d3c13;
+  color: #499b151a;
   text-align: center;
   font:
     900 clamp(78px, 9vw, 130px)/0.8 'Barlow Condensed',
@@ -49,7 +53,7 @@
 .showroom-orbit {
   position: absolute;
   inset: 16% 11% 9%;
-  border: 1px solid #b8b6a65c;
+  border: 1px solid #30660f33;
   border-radius: 50%;
   transform: rotate(-24deg);
   pointer-events: none;
@@ -86,7 +90,7 @@
   place-items: center;
   border-radius: 50%;
   box-shadow: 3px 6px #25271f26;
-  color: var(--green);
+  color: var(--green-ink);
   transform: translateZ(80px) rotate(13deg);
   line-height: 1;
 }
@@ -96,7 +100,7 @@
   right: 15%;
   top: 43%;
   font-size: 47px;
-  background: #d5de83;
+  background: var(--yellow);
 }
 .showroom-sun {
   width: 44px;
@@ -104,8 +108,8 @@
   right: 14%;
   top: 62%;
   font-size: 31px;
-  background: #8a79ad;
-  color: #fff6de;
+  background: var(--orange);
+  color: var(--ink);
   transform: translateZ(95px) rotate(-12deg);
 }
 .showroom-seal {
@@ -114,13 +118,13 @@
   left: 9%;
   width: 83px;
   height: 83px;
-  border: 1px solid #284d3c66;
+  border: 1px solid var(--green-ink);
   border-radius: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: var(--green);
+  color: var(--green-ink);
   font:
     800 24px/1.1 'Barlow Condensed',
     sans-serif;
@@ -140,7 +144,7 @@
   align-items: center;
   gap: 9px;
   background: var(--paper);
-  border: 1px solid #c5c6b4;
+  border: 1px solid var(--control-line);
   border-radius: 30px;
   min-height: 40px;
   padding: 8px 13px;
@@ -150,7 +154,7 @@
 .showroom-spin span {
   font-size: 21px;
   line-height: 1;
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 .showroom-number {
   position: absolute;
@@ -158,7 +162,7 @@
   right: 24px;
   font-size: 9px;
   letter-spacing: 1px;
-  color: var(--muted);
+  color: var(--ink);
 }
 .showroom-sparkles {
   position: absolute;
@@ -171,16 +175,16 @@
   opacity: 0;
   font-size: 25px;
   line-height: 1;
-  color: var(--orange);
+  color: var(--orange-ink);
 }
 .showroom-sparkles > span:nth-child(even) {
-  color: var(--green);
+  color: var(--green-ink);
 }
 .showroom-console {
   position: relative;
   padding: 17px 20px 16px;
-  background: #f1eee4;
-  border-top: 1px solid #d4cfbf;
+  background: var(--cream);
+  border-top: 1px solid var(--line);
   border-radius: 0 0 8px 8px;
   min-height: 166px;
 }
@@ -225,7 +229,7 @@
 }
 .showroom-designs button[aria-pressed='true'] {
   background: var(--paper);
-  border-color: #a5ad96;
+  border-color: var(--green-ink);
 }
 .showroom-designs button > span {
   display: block;
@@ -250,7 +254,7 @@
   place-items: center;
 }
 .showroom-fabrics button[aria-pressed='true'] {
-  border-color: var(--green);
+  border-color: var(--green-ink);
 }
 .showroom-swatch {
   width: 20px;
@@ -287,10 +291,10 @@
 }
 @media (hover: hover) {
   .showroom-spin:hover {
-    border-color: var(--green);
+    border-color: var(--green-ink);
   }
   .showroom-designs button:hover {
-    background: #e2e7d6;
+    background: var(--green-soft);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

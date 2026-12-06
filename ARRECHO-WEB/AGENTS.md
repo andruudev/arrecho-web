@@ -8,7 +8,7 @@ Tienda ecuatoriana de totes reutilizables y pines de tapas recuperadas. Astro es
 
 ## Reglas de trabajo
 
-- Conserva la paleta, las tipografías y el tono cercano, ligeramente ecuatoriano. Prioriza conversión, responsive y datos móviles. No inventes existencias, fotografías, reseñas, urgencia ni resultados ambientales.
+- Conserva la paleta corporativa (verde `#499B15`, naranja `#F97A01`, amarillo `#FDD269`, crema `#FFF5A3`), las tipografías y el tono cercano, ligeramente ecuatoriano. Prioriza conversión, responsive y datos móviles. No inventes existencias, fotografías, reseñas, urgencia ni resultados ambientales.
 - Mantén Astro estático. Usa islas pequeñas donde haga falta estado. GSAP se carga de forma diferida; respeta movimiento reducido y limpia efectos/listeners. La vitrina es SVG + profundidad CSS, no un modelo WebGL.
 - Precios/configuración: `src/data/store.ts`, `promotions.mjs`, `personalization.mjs`, `presets.ts`. `server/catalog.json` es generado: no lo edites como fuente primaria. Publica web y API juntas tras cambios de catálogo/reglas.
 - Toda adición o edición de bolsa debe pasar por `src/lib/shopping.ts`. La API vuelve a validar productos, precios, cupones y stock. Añadir a la bolsa no reserva existencias.

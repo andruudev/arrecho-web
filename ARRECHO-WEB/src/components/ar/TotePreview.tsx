@@ -89,7 +89,7 @@ export default function TotePreview({
               return (
                 <g key={`${pin.id}:${i}`}>
                   <circle cx={cx + 2} cy={cy + 3} r="18" fill="#00000026" />
-                  <circle cx={cx} cy={cy} r="18" fill="#d5de83" />
+                  <circle cx={cx} cy={cy} r="18" fill="#fdd269" />
                   <text
                     x={cx}
                     y={cy + 1}
@@ -98,7 +98,7 @@ export default function TotePreview({
                     font-family="Arial,sans-serif"
                     font-weight="700"
                     font-size={label.length > 2 ? 6 : 25}
-                    fill="#284d3c"
+                    fill="#30660f"
                   >
                     {label}
                   </text>

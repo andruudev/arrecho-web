@@ -8,7 +8,7 @@ export async function capturePreview(
   canvas.height = 1500;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw Error('Este navegador no permite guardar la captura.');
-  ctx.fillStyle = '#e9e5d8';
+  ctx.fillStyle = '#fff0c5';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   if (video) {
     const crop = coverCrop(
@@ -47,9 +47,9 @@ export async function capturePreview(
       image.src = url;
     });
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#284d3c';
+    ctx.fillStyle = '#499b15';
     ctx.fillRect(0, canvas.height - 62, canvas.width, 62);
-    ctx.fillStyle = '#fff6de';
+    ctx.fillStyle = '#202418';
     ctx.font = '24px Arial,sans-serif';
     ctx.fillText(
       'ARRECHO · Vista ilustrativa, a tu manera',
