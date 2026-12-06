@@ -17,3 +17,13 @@ export const extras: Product[] = [
 ];
 export const impactMetrics = [{value:'240',label:'tapas con nueva vida'},{value:'1.200',label:'bolsas de un solo uso evitadas'},{value:'80',label:'totes rodando por ahí'}];
 export const storeConfig = { whatsapp:import.meta.env?.PUBLIC_WHATSAPP_NUMBER ?? '593982847991', shipping:3, comboPins:3, comboDiscount:1, stand:'Stand Arrecho · ubicación por confirmar', capsForPin:10, arUrl:'', metricsNote:'Metas ilustrativas del proyecto académico; no son resultados verificados.' };
+
+export type ProductDetails={material:string;dimensions:string;care:string;preparation:string;photos:{src:string;alt:string}[]};
+/** Sustituir los campos pendientes y añadir fotos propias en public/productos/. */
+export const productDetails:Record<string,ProductDetails>=Object.fromEntries([...totes,...extras].map(p=>[p.id,{
+ material:totes.some(t=>t.id===p.id)?'Tela reutilizable; composición exacta por confirmar.':'Tapas plásticas recuperadas; componentes y acabados por confirmar.',
+ dimensions:'Medidas finales por confirmar con el equipo.',
+ care:'Consulta las indicaciones de cuidado del producto antes de lavarlo. Retira los pines de la tote.',
+ preparation:'Tiempo de preparación por confirmar al realizar el pedido.',
+ photos:[],
+}]));

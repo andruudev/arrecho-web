@@ -4,9 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "node --import tsx scripts/catalog.mjs && astro check && astro build",
     "preview": "astro preview",
-    "test": "node --import tsx --test src/lib/*.test.ts"
+    "test": "node --import tsx --test src/lib/*.test.ts server/*.test.mjs",
+    "setup": "node scripts/setup.mjs",
+    "api": "node --import tsx scripts/catalog.mjs && node --env-file-if-exists=.env.local server/api.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",

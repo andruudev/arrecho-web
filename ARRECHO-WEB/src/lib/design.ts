@@ -1,0 +1,5 @@
+import {totes,pines} from '../data/store';
+export type Design={tote:string;variant:string;counts:Record<string,number>;points:Record<string,[number,number]>};
+export const initialDesign=():Design=>({tote:totes[0].id,variant:'Crudo natural',counts:{},points:{}});
+export function parseDesign(raw:string|null):Design|null{try{if(!raw||raw.length>4000)return null;const d=JSON.parse(raw);if(!totes.some(t=>t.id===d.tote)||!['Crudo natural','Negro'].includes(d.variant))return null;const counts:Record<string,number>={},points:Design['points']={};for(const p of pines){const n=d.counts?.[p.id]??0;if(!Number.isInteger(n)||n<0||n>5)return null;counts[p.id]=n;for(let j=0;j<n;j++){const key=`${p.id}:${j}`,xy=d.points?.[key];if(xy){if(!Array.isArray(xy)||xy.length!==2||!xy.every(Number.isFinite))return null;points[key]=[Math.max(0,Math.min(232,xy[0])),Math.max(0,Math.min(262,xy[1]))];}}}return {tote:d.tote,variant:d.variant,counts,points};}catch{return null;}}
+export function designLink(d:Design,origin:string){const url=new URL('/armar-tote',origin);url.searchParams.set('mix',JSON.stringify(d));return url.toString();}
