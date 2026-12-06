@@ -80,3 +80,14 @@ El panel valida credenciales y usa sesiones guardadas en la misma base; los rein
 En Vercel la API **nunca** usa SQLite en `/tmp` ni en el directorio del despliegue. Sin DATABASE_URL/POSTGRES_URL devuelve 503 con una explicación. La base SQLite local no se migra automáticamente: si ya tienes pedidos locales, conserva la copia y realiza una migración antes de abrir producción.
 
 Las pruebas automáticas verifican el comportamiento con SQLite, el arranque de la función sin configuración, los cuerpos JSON ya procesados por Vercel y la persistencia de sesiones entre reinicios. La conexión Postgres real debe verificarse al conectar la base en Vercel; no se han utilizado credenciales de producción durante estas pruebas.
+
+## Frases propias y nueva colección
+
+- Ocho expresiones de tote y una tote con frase propia. En el armador hay seis diseños de pin y un pin personalizado.
+- Tote personalizada: hasta 48 caracteres. Pin personalizado: hasta 14 caracteres; todas las unidades de ese diseño llevan la misma frase. Hasta 12 pines por tote, máximo 5 de cada diseño.
+- Las frases se muestran en la vista previa, favoritos, enlaces compartidos, bolsa, panel de equipo y mensajes de WhatsApp. El servidor vuelve a validar el texto y calcula los precios desde el catálogo.
+- Se mantienen los precios base existentes: tote $12, pin $2 y descuento de $1 desde tres pines. El acabado y el arte final se confirman con el equipo.
+- Los nuevos SKU (incluidos `tu-frase:<tela>` y `tu-pin`) se incorporan al iniciar la API sin modificar los stocks existentes. Empiezan en cero: carga sus unidades reales en el panel antes de ofrecer reservas.
+- El layout incluye vista previa fija en escritorio, columnas sin desbordes, controles táctiles y un acceso compacto a WhatsApp para no tapar la compra. La landing conserva únicamente la isla del badge.
+
+Después de subir estos cambios, vuelve a desplegar web **y API** juntas. En local, reinicia `npm run api` para que tome la colección y la validación nuevas. Los pedidos y las combinaciones anteriores siguen siendo compatibles.

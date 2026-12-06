@@ -34,6 +34,12 @@ test('API protects admin, reserves atomically, deduplicates retries and restores
   for(const status of ['confirmado','preparado','entregado'])assert.equal((await call('/admin/order','PATCH',{id:second.data.id,status},true)).status,200);
   assert.equal((await call('/admin/order','PATCH',{id:second.data.id,paid:true},true)).status,200);
   const admin=(await call('/admin/data','GET',undefined,true)).data;assert.equal(admin.orders.length,2);assert.equal(admin.orders.find(o=>o.id===second.data.id).paid,true);
+  for(const [sku,quantity]of [['tu-frase:Negro',1],['tu-pin',3]])assert.equal((await call('/admin/stock','PATCH',{sku,quantity,expected:0},true)).status,200);
+  const customized=await call('/orders','POST',{...payload,idempotency:randomBytes(16).toString('hex'),delivery:'stand',items:[{key:'custom-test',toteId:'tu-frase',variant:'Negro',quantity:1,customText:'Mi ñaño & yo',pins:[{id:'tu-pin',quantity:3,text:'Full amor',position:'Centro'}]}]});
+  assert.equal(customized.status,200);assert.equal(customized.data.totals.total,17);assert.match(customized.data.message,/Frase de la tote: «Mi ñaño & yo»/);assert.match(customized.data.message,/«Full amor»/);
+  const saved=(await call('/admin/data','GET',undefined,true)).data.orders.find(o=>o.id===customized.data.id);assert.equal(saved.items[0].customText,'Mi ñaño & yo');assert.equal(saved.items[0].pins[0].text,'Full amor');
+  assert.equal((await call('/admin/order','PATCH',{id:customized.data.id,status:'cancelado'},true)).status,200);
+  assert.equal((await call('/stock')).data.inventory.find(s=>s.sku==='tu-pin').quantity,3);
   await call('/logout','POST',{},true);assert.equal((await call('/admin/data','GET',undefined,true)).status,401);
  }finally{if(child.exitCode===null){child.kill();await new Promise(r=>child.once('exit',r));}await rm(folder,{recursive:true,force:true});}
 });
