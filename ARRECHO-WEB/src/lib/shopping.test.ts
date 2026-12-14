@@ -13,7 +13,7 @@ import { quote, readCart, writeCart } from './cart';
 import type { Design } from './design';
 const design: Design = {
   tote: 'tu-frase',
-  variant: 'Negro',
+  variant: 'Crudo natural',
   customText: 'Mi ñaño & yo',
   counts: { 'tu-pin': 3 },
   pinTexts: { 'tu-pin': 'De una' },
@@ -87,7 +87,7 @@ test('repeat storage contains only products; failed stock checks leave the bag i
       new Response(
         JSON.stringify({
           inventory: [
-            { sku: 'tu-frase:Negro', quantity: 2 },
+            { sku: 'tu-frase:Crudo natural', quantity: 2 },
             { sku: 'tu-pin', quantity: stock },
             { sku: 'llavero', quantity: 5 },
           ],

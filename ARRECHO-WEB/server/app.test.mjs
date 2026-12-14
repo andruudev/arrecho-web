@@ -1,9 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { createDatabase } from './database.mjs';
+import { createDatabase, postgresSql } from './database.mjs';
+import { createMemoryDatabase } from './memory-db.mjs';
 import { createHandler } from './app.mjs';
 import catalog from './catalog.json' with { type: 'json' };
 
@@ -35,10 +33,9 @@ async function invoke(handler, path, method = 'GET', data, cookie = '') {
   await handler(req, res);
   return { status, headers, body };
 }
+
 test('sessions survive cold starts and parsed function bodies work; password rotation invalidates access', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'arrecho-cold-start-'));
-  const path = join(dir, 'test.sqlite');
-  let db = await createDatabase({ url: '', vercel: false, path });
+  const db = createMemoryDatabase();
   try {
     const opts = {
       catalog,
@@ -53,8 +50,6 @@ test('sessions survive cold starts and parsed function bodies work; password rot
     assert.equal(login.status, 200);
     assert.match(login.headers['Set-Cookie'], /Secure/);
     const cookie = login.headers['Set-Cookie'].split(';')[0];
-    await db.close();
-    db = await createDatabase({ url: '', vercel: false, path });
     const second = await createHandler({ db, ...opts });
     assert.equal(
       (await invoke(second, '/api/session', 'GET', undefined, cookie)).body
@@ -73,16 +68,11 @@ test('sessions survive cold starts and parsed function bodies work; password rot
     );
   } finally {
     await db.close();
-    await rm(dir, { recursive: true, force: true });
   }
 });
+
 test('login throttling is shared between handler instances', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'arrecho-ratelimit-'));
-  const db = await createDatabase({
-    url: '',
-    vercel: false,
-    path: join(dir, 'test.sqlite'),
-  });
+  const db = createMemoryDatabase();
   try {
     const opts = { db, catalog, password: 'test-private-password-003' };
     const a = await createHandler(opts),
@@ -103,23 +93,23 @@ test('login throttling is shared between handler instances', async () => {
     );
   } finally {
     await db.close();
-    await rm(dir, { recursive: true, force: true });
   }
 });
-test('Vercel refuses local SQLite when no persistent database is configured', async () => {
+
+test('database requires Postgres/Supabase configuration and converts positional placeholders', async () => {
   await assert.rejects(
-    createDatabase({ url: '', vercel: true }),
+    createDatabase({ url: '' }),
     (e) => e.status === 503 && e.code === 'DATABASE_NOT_CONFIGURED',
   );
+  assert.equal(
+    postgresSql('UPDATE inventory SET quantity=? WHERE sku=? AND quantity>=?'),
+    'UPDATE inventory SET quantity=$1 WHERE sku=$2 AND quantity>=$3',
+  );
 });
+
 test('Vercel rewrite reaches real session and login endpoints with parsed JSON bodies', async () => {
   const { createVercelHandler } = await import('./vercel-handler.mjs');
-  const dir = await mkdtemp(join(tmpdir(), 'arrecho-vercel-route-'));
-  const db = await createDatabase({
-    url: '',
-    vercel: false,
-    path: join(dir, 'test.sqlite'),
-  });
+  const db = createMemoryDatabase();
   try {
     const password = 'private-vercel-test-password';
     const handler = createVercelHandler(() =>
@@ -150,9 +140,9 @@ test('Vercel rewrite reaches real session and login endpoints with parsed JSON b
     assert.equal(admin.body.orders.length, 0);
   } finally {
     await db.close();
-    await rm(dir, { recursive: true, force: true });
   }
 });
+
 test('Postgres initialization enables RLS on customer, session and inventory tables without public policies', async () => {
   const statements = [];
   const tx = {

@@ -91,7 +91,7 @@ test('WhatsApp consultation preserves personalized tote and pin phrases', () => 
       key: 'personal',
       name: 'Tote Tu propia frase',
       toteId: 'tu-frase',
-      variant: 'Negro',
+      variant: 'Crudo natural',
       customText: 'Mi ñaño & yo',
       price: 14,
       quantity: 1,

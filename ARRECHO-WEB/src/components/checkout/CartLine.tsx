@@ -16,10 +16,7 @@ export default function CartLine({
   return (
     <article class="cart-item" key={i.key}>
       <div class="cart-item-top">
-        <div
-          class={`cart-mini ${i.variant === 'Negro' ? 'black' : ''}`}
-          aria-hidden="true"
-        >
+        <div class="cart-mini" aria-hidden="true">
           {tote ? (
             <div class="mini-bag">
               <span style={{ background: tote.color }}>
@@ -37,7 +34,11 @@ export default function CartLine({
             <h3>{i.name}</h3>
             <strong>{money(i.price * i.quantity)}</strong>
           </div>
-          <p>{i.variant || 'Detalle circular, a tu manera'}</p>
+          <p>
+            {i.variant === 'Crudo natural'
+              ? 'Tela beige (crudo natural)'
+              : i.variant || 'Accesorio reciclado'}
+          </p>
           {i.customText && (
             <blockquote class="cart-phrase">«{i.customText}»</blockquote>
           )}

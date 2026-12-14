@@ -5,6 +5,9 @@ import {
   saveReceipt,
   readReceipt,
   forgetReceipt,
+  saveOrderToHistory,
+  readOrderHistory,
+  clearOrderHistory,
   type Receipt,
 } from './checkout';
 import { quote, type CartItem } from './cart';
@@ -12,7 +15,7 @@ const a: CartItem = {
   key: 'a',
   name: 'Tote',
   toteId: 'de-ley',
-  variant: 'Negro',
+  variant: 'Crudo natural',
   price: 12,
   quantity: 2,
   pins: [],
@@ -65,5 +68,49 @@ test('last receipt restores within the session and expires without changing the 
         value: previous,
       });
     else delete (globalThis as any).sessionStorage;
+  }
+});
+test('order history persists in localStorage across multiple orders and clears on request', () => {
+  const previous = globalThis.localStorage;
+  const data = new Map<string, string>();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k: string) => data.get(k) || null,
+      setItem: (k: string, v: string) => data.set(k, v),
+      removeItem: (k: string) => data.delete(k),
+    },
+  });
+  try {
+    assert.deepEqual(readOrderHistory(), []);
+    saveOrderToHistory({
+      id: 'ARR-111111111111',
+      createdAt: Date.now() - 1000,
+      delivery: 'stand',
+      items: [a],
+      totals: quote([a]),
+      message: 'Pedido 1',
+    });
+    saveOrderToHistory({
+      id: 'ARR-222222222222',
+      createdAt: Date.now(),
+      delivery: 'home',
+      items: [a],
+      totals: quote([a], 'home'),
+      message: 'Pedido 2',
+    });
+    const list = readOrderHistory();
+    assert.equal(list.length, 2);
+    assert.equal(list[0].id, 'ARR-222222222222');
+    assert.equal(list[1].id, 'ARR-111111111111');
+    assert.equal(clearOrderHistory(), true);
+    assert.deepEqual(readOrderHistory(), []);
+  } finally {
+    if (previous)
+      Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: previous,
+      });
+    else delete (globalThis as any).localStorage;
   }
 });

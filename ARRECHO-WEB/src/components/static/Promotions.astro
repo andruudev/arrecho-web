@@ -27,51 +27,51 @@ const combo = regular - storeConfig.comboDiscount;
   <div class="promo-grid">
     <article class="promo-card promo-combo" data-reveal>
       <div class="promo-card-top">
-        <span>EL COMBO BACÁN</span>
+        <span>COMBO TOTE + PINES</span>
         <span aria-hidden="true">✳</span>
       </div>
       <h3>
-        Una tote.
+        1 tote + 3 pines
         <br />
-        Tres pines.
-        <br />
-        <em>Full tú.</em>
+        <em>por ${combo}</em>
       </h3>
       <div class="promo-price">
         <strong>${combo}</strong>
-        <span>en vez de ${regular} por separado</span>
+        <span>
+          en vez de ${regular} por separado (ahorras $
+          {storeConfig.comboDiscount})
+        </span>
       </div>
       <p>
-        Elige tu expresión o escribe tu frase. Suma {storeConfig.comboPins}{' '}
-        pines y ahorra ${storeConfig.comboDiscount} en tu tote, sin códigos.
+        El descuento se aplica solo al elegir {storeConfig.comboPins} pines o
+        más en el personalizador, sin códigos.
       </p>
       <a class="button" href="/armar-tote?preset=solcito">
-        Armar mi combo <span>↗</span>
+        Armar combo de ${combo} <span>↗</span>
       </a>
     </article>
     {promo.coupon.enabled && (
       <article class="promo-card promo-coupon" data-reveal>
         <div class="promo-card-top">
-          <span>EL CÓDIGO DEL BUEN PLAN</span>
+          <span>CUPÓN DE DESCUENTO</span>
           <span aria-hidden="true">↗</span>
         </div>
         <h3>
-          Te queda bien
+          {promo.coupon.percent}% menos con
           <br />
-          un <em>{promo.coupon.percent}% menos.</em>
+          <em>{promo.coupon.code}</em>
         </h3>
         <p>
-          Aplica <strong>{promo.coupon.code}</strong> al preparar tu pedido.
-          Desde ${promo.coupon.minSubtotal} en productos después del combo,
-          hasta ${promo.coupon.maxDiscount} de descuento.
+          Aplícalo en tu carrito desde ${promo.coupon.minSubtotal} en productos
+          (después del combo), hasta ${promo.coupon.maxDiscount} de ahorro.
         </p>
         <div class="coupon-ticket">
-          <span>GUÁRDALO PARA TU BOLSA</span>
+          <span>CÓDIGO EN EL CARRITO</span>
           <strong>{promo.coupon.code}</strong>
-          <span>Escríbelo en el carrito</span>
+          <span>Se aplica con 1 clic en el carrito</span>
         </div>
         <a class="text-link" href="/carrito">
-          Tengo una mezcla pendiente ↗
+          Ir a mi carrito ↗
         </a>
       </article>
     )}

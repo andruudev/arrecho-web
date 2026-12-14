@@ -22,10 +22,7 @@ function Miniature({ design, id }: { design?: Design; id?: string }) {
   const tote = totes.find((t) => t.id === (design?.tote || id)),
     extra = extras.find((p) => p.id === id);
   return (
-    <div
-      class={`saved-art ${design?.variant === 'Negro' ? 'black' : ''}`}
-      aria-hidden="true"
-    >
+    <div class="saved-art" aria-hidden="true">
       {tote ? (
         <div class="saved-tote">
           <span style={{ background: tote.color }}>
@@ -136,7 +133,8 @@ export default function SavedCollection() {
                     <h2>{totes.find((t) => t.id === d.tote)?.name}</h2>
                     {d.customText && <blockquote>«{d.customText}»</blockquote>}
                     <p>
-                      {d.variant} · {count} {count === 1 ? 'pin' : 'pines'}
+                      Beige (crudo natural) · {count}{' '}
+                      {count === 1 ? 'pin' : 'pines'}
                     </p>
                     <div class="saved-price">
                       <strong>{money(quote([item]).total)}</strong>

@@ -4,7 +4,7 @@ export type ShowroomDesign = {
   color: string;
   lines: string[];
 };
-export type ShowroomFabric = 'Crudo natural' | 'Negro';
+export type ShowroomFabric = 'Crudo natural';
 export function showroomLink(id: string, fabric: ShowroomFabric) {
   return `/armar-tote?${new URLSearchParams({ mix: JSON.stringify({ tote: id, variant: fabric, counts: {}, points: {} }) })}`;
 }

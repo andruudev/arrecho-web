@@ -16,8 +16,12 @@ import {
   readReceipt,
   saveReceipt,
   forgetReceipt,
+  readOrderHistory,
+  saveOrderToHistory,
+  clearOrderHistory,
   subtractOrderedItems,
   type Receipt,
+  type OrderRecord,
 } from '../../lib/checkout';
 import { normalizeCoupon } from '../../data/promotions.mjs';
 import { storeConfig, extras } from '../../data/store';
@@ -28,7 +32,11 @@ import QuickAdd from './QuickAdd';
 import CartLine from '../checkout/CartLine';
 import OrderReceipt from '../checkout/OrderReceipt';
 import CouponField from '../checkout/CouponField';
-import { saveLastMix, startCartEdit } from '../../lib/shopping';
+import {
+  addSelectionToCart,
+  saveLastMix,
+  startCartEdit,
+} from '../../lib/shopping';
 
 export default function Checkout() {
   const request = useRef({ payload: '', key: '' });
@@ -45,13 +53,18 @@ export default function Checkout() {
   });
   const [code, setCode] = useState(''),
     [error, setError] = useState(''),
+    [showErrorPopup, setShowErrorPopup] = useState(false),
     [receipt, setReceipt] = useState<Receipt | null>(null),
+    [history, setHistory] = useState<OrderRecord[]>([]),
+    [reorderMsg, setReorderMsg] = useState(''),
     [notice, setNotice] = useState('');
+
   useEffect(() => {
     const update = () => setItems(readCart());
     const initial = readCart();
     setItems(initial);
     if (!initial.length) setReceipt(readReceipt());
+    setHistory(readOrderHistory());
     try {
       const coupon = normalizeCoupon(
         sessionStorage.getItem('arrecho-coupon') || '',
@@ -61,26 +74,44 @@ export default function Checkout() {
     setReady(true);
     return subscribe(update);
   }, []);
+
+  useEffect(() => {
+    if (!showErrorPopup) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowErrorPopup(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showErrorPopup]);
+
   const pricing = quote(items, delivery, code);
   const campaign = storeConfig.promotions;
   const couponValid = ['applied', 'better'].includes(pricing.couponStatus),
     effectiveCode = couponValid ? code : '';
   const units = items.reduce((n, i) => n + i.quantity, 0);
+
+  function showErr(message: string) {
+    setError(message);
+    if (message) setShowErrorPopup(true);
+  }
+
   function editItem(key: string) {
     try {
       location.assign(startCartEdit(key));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No pudimos abrir la edición.');
+      showErr(e instanceof Error ? e.message : 'No pudimos abrir la edición.');
     }
   }
+
   function change(key: string, quantity: number) {
     if (busy) return;
     setError('');
     if (!updateCartQuantity(key, quantity))
-      setError(
-        'No pudimos actualizar tu bolsa. Revisa que no supere las 50 unidades.',
+      showErr(
+        'No pudimos actualizar tu carrito. Revisa que no supere las 50 unidades.',
       );
   }
+
   function changeCoupon(next: string) {
     setCode(next);
     try {
@@ -88,13 +119,40 @@ export default function Checkout() {
       else sessionStorage.removeItem('arrecho-coupon');
     } catch {}
   }
+
   function removeCoupon() {
     changeCoupon('');
   }
+
+  async function repeatOrder(record: OrderRecord) {
+    if (busy) return;
+    setBusy(true);
+    setReorderMsg('');
+    try {
+      const result = await addSelectionToCart(record.items);
+      if (result.ok) {
+        setReceipt(null);
+        forgetReceipt();
+        setReorderMsg(
+          `¡Listo! Agregamos los productos del pedido ${record.id} a tu carrito.`,
+        );
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showErr(result.message);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function generate() {
     const validation = validateCustomer(customer, delivery);
-    setError(validation);
-    if (validation || submission.current) return;
+    if (validation) {
+      showErr(validation);
+      return;
+    }
+    setError('');
+    if (submission.current) return;
     submission.current = true;
     setBusy(true);
     try {
@@ -151,17 +209,28 @@ export default function Checkout() {
           idempotency: request.current.key,
         }),
       });
+      const confirmedItems = result.items || snapshot;
       const confirmed: Receipt = {
         ...result,
-        items: result.items || snapshot,
+        items: confirmedItems,
         expires: Date.now() + 2 * 60 * 60 * 1000,
       };
       saveReceipt(confirmed);
       saveLastMix(confirmed.items);
+      setHistory(
+        saveOrderToHistory({
+          id: result.id,
+          createdAt: Date.now(),
+          delivery,
+          items: confirmedItems,
+          totals: result.totals,
+          message: result.message,
+        }),
+      );
       setReceipt(confirmed);
       if (!writeCart(subtractOrderedItems(readCart(), snapshot)))
         setNotice(
-          'El pedido está guardado, pero no pudimos actualizar tu bolsa. Revísala antes de hacer otro pedido.',
+          'El pedido está guardado, pero no pudimos limpiar tu carrito. Revísalo antes de hacer otro pedido.',
         );
       request.current = { payload: '', key: '' };
       try {
@@ -173,7 +242,7 @@ export default function Checkout() {
       );
     } catch (e: unknown) {
       const message = errorMessage(e);
-      setError(message);
+      showErr(message);
       if (message.includes('cancelado')) {
         request.current = { payload: '', key: '' };
         try {
@@ -185,23 +254,33 @@ export default function Checkout() {
       setBusy(false);
     }
   }
+
   function closeReceipt() {
     forgetReceipt();
     setReceipt(null);
     setNotice('');
   }
+
   function field(
     key: keyof Customer,
     label: string,
     type = 'text',
     placeholder = '',
   ) {
+    const missing =
+      !!error &&
+      ((key === 'name' && !customer.name.trim()) ||
+        (delivery === 'home' &&
+          ((key === 'phone' && !/^[+\d\s()-]{7,20}$/.test(customer.phone)) ||
+            (key === 'address' && !customer.address.trim()) ||
+            (key === 'reference' && !customer.reference.trim()))));
     return (
-      <label class="field">
+      <label class={`field ${missing ? 'field-invalid' : ''}`}>
         {label}
         <input
           type={type}
           required
+          aria-invalid={missing}
           maxLength={key === 'name' ? 100 : key === 'phone' ? 20 : 300}
           autoComplete={
             key === 'name'
@@ -222,68 +301,182 @@ export default function Checkout() {
       </label>
     );
   }
+
+  const orderHistorySection = history.length > 0 && (
+    <section class="order-history" id="mis-pedidos">
+      <div class="order-history-head">
+        <div>
+          <p class="eyebrow">TUS COMPRAS EN ESTE NAVEGADOR</p>
+          <h2>Mis pedidos realizados ({history.length})</h2>
+          <p class="checkout-hint">
+            Aquí quedan guardados tus pedidos anteriores para que nunca pierdas
+            tu código ni olvides qué compraste, incluso si haces otro pedido.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="stock-retry"
+          onClick={() => {
+            if (clearOrderHistory()) setHistory([]);
+          }}
+        >
+          Borrar historial
+        </button>
+      </div>
+      {reorderMsg && (
+        <p class="notice" role="status">
+          {reorderMsg}
+        </p>
+      )}
+      <div class="order-history-grid">
+        {history.map((order) => (
+          <article class="order-history-card" key={order.id}>
+            <div class="order-history-top">
+              <div>
+                <strong>{order.id}</strong>
+                <small>
+                  {new Date(order.createdAt).toLocaleString('es-EC', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}{' '}
+                  ·{' '}
+                  {order.delivery === 'home'
+                    ? 'Envío a domicilio'
+                    : 'Retiro en stand'}
+                </small>
+              </div>
+              <strong class="order-history-total">
+                {money(order.totals.total)}
+              </strong>
+            </div>
+            <ul class="order-history-items">
+              {order.items.map((item, idx) => (
+                <li key={idx}>
+                  <b>
+                    {item.quantity} × {item.name}
+                  </b>
+                  {item.customText && <span> «{item.customText}»</span>}
+                  {!!item.pins?.length && (
+                    <span>
+                      {' '}
+                      +{' '}
+                      {item.pins
+                        .map(
+                          (p) =>
+                            `${p.quantity} ${p.name}${p.text ? ` («${p.text}»)` : ''}`,
+                        )
+                        .join(', ')}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <div class="order-history-actions">
+              {isWhatsAppConfigured() && (
+                <a
+                  class="button button-whatsapp"
+                  href={whatsappUrl(order.message)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Enviar por WhatsApp ↗
+                </a>
+              )}
+              <button
+                type="button"
+                class="choice"
+                disabled={busy}
+                onClick={() => void repeatOrder(order)}
+              >
+                Volver a pedir esto
+              </button>
+            </div>
+            <details class="compact-accordion">
+              <summary>Ver resumen completo</summary>
+              <pre class="order-preview">{order.message}</pre>
+            </details>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+
   if (!ready)
-    return <p class="checkout-loading">Estamos preparando tu mezcla…</p>;
+    return <p class="checkout-loading">Cargando tu carrito y pedidos…</p>;
+
   if (receipt)
     return (
-      <OrderReceipt
-        receipt={receipt}
-        items={items}
-        notice={notice}
-        onClose={closeReceipt}
-      />
+      <>
+        <OrderReceipt
+          receipt={receipt}
+          items={items}
+          notice={notice}
+          onClose={closeReceipt}
+        />
+        {orderHistorySection}
+      </>
     );
+
   if (!items.length)
     return (
-      <div class="empty checkout-empty">
-        <span aria-hidden="true">♡</span>
-        <h2>
-          Aquí cabe
-          <br />
-          tu próxima favorita.
-        </h2>
-        <p>
-          Tu bolsa está vacía. Elige una expresión, súmale tus pines y ponle
-          algo de ti.
-        </p>
-        <div class="actions">
-          <a class="button" href="/armar-tote">
-            Armar mi tote <span>↗</span>
-          </a>
-          <a class="text-link" href="/catalogo">
-            Ver la colección
-          </a>
+      <>
+        <div class="empty checkout-empty">
+          <span aria-hidden="true">♡</span>
+          <h2>
+            Tu carrito está vacío
+            <br />
+            por ahora.
+          </h2>
+          <p>
+            Elige una tote beige ($12), agrega pines reciclados ($2) o explora
+            todo el catálogo.
+          </p>
+          <div class="actions">
+            <a class="button" href="/armar-tote">
+              Personalizar mi tote <span>↗</span>
+            </a>
+            <a class="choice" href="/catalogo">
+              Ver catálogo completo
+            </a>
+          </div>
         </div>
-      </div>
+        {orderHistorySection}
+      </>
     );
+
   return (
     <>
       <div class="checkout-path" aria-label="Pasos de tu compra">
         <span class="current">
-          <b>01</b> Tu mezcla
+          <b>01</b> Revisa tu carrito
+        </span>
+        <span class="current">
+          <b>02</b> Elige entrega y datos
         </span>
         <span>
-          <b>02</b> Tu entrega
-        </span>
-        <span>
-          <b>03</b> WhatsApp y listo
+          <b>03</b> Envía por WhatsApp
         </span>
       </div>
       <div class="checkout checkout-v2">
         <div class="checkout-bag">
           <div class="bag-heading">
             <div>
-              <p class="eyebrow">LO BUENO SE LLEVA</p>
+              <p class="eyebrow">PASO 1 · TU CARRITO</p>
               <h2>
-                Te estás llevando
+                Tus productos
                 <br />
-                una buena mezcla.
+                seleccionados.
               </h2>
             </div>
             <span>
               {units} {units === 1 ? 'producto' : 'productos'}
             </span>
           </div>
+          {reorderMsg && (
+            <p class="notice" role="status">
+              {reorderMsg}
+            </p>
+          )}
           {items.map((i) => (
             <CartLine
               key={i.key}
@@ -293,24 +486,23 @@ export default function Checkout() {
               onEdit={editItem}
             />
           ))}
-
-          <a class="text-link continue-shopping" href="/catalogo">
-            ← Seguir mirando la colección
-          </a>
-          <div class="purchase-assurance">
-            <span>✳ Pines con otra vida</span>
-            <span>♡ Tu frase, tu estilo</span>
-            <span>↗ Confirmación por WhatsApp</span>
+          <div class="cart-quick-links">
+            <a class="text-link continue-shopping" href="/armar-tote">
+              + Personalizar otra tote
+            </a>
+            <a class="text-link continue-shopping" href="/catalogo">
+              ← Seguir viendo el catálogo
+            </a>
           </div>
-          <div class="cart-upsell">
-            <p class="eyebrow">UN DETALLE MÁS Y QUEDA PINTADA</p>
-            <h3>Para ti o para alguien que te cae bacán.</h3>
+          <details class="compact-accordion cart-upsell-accordion">
+            <summary>
+              ¿Quieres sumar pines sueltos o llavero? ({extras.length} extras)
+            </summary>
             <div class="upsell-grid">
               {extras
                 .filter((p) => !items.some((i) => i.key === p.id))
-                .slice(0, 2)
                 .map((product) => (
-                  <article>
+                  <article key={product.id}>
                     <span aria-hidden="true">{product.symbol}</span>
                     <h4>{product.name}</h4>
                     <strong>{money(product.price)}</strong>
@@ -318,13 +510,22 @@ export default function Checkout() {
                   </article>
                 ))}
             </div>
-          </div>
+          </details>
+          {history.length > 0 && (
+            <p class="checkout-hint">
+              ¿Buscas una compra anterior?{' '}
+              <a class="text-link" href="#mis-pedidos">
+                Ver mis pedidos realizados ({history.length}) ↓
+              </a>
+            </p>
+          )}
         </div>
         <aside class="checkout-summary">
           <div class="summary-box checkout-summary-card">
-            <p class="eyebrow">TU PRÓXIMO PLAN EMPIEZA AQUÍ</p>
-            <h2>Un último detalle.</h2>
+            <p class="eyebrow">PASO 2 · ENTREGA Y CONFIRMACIÓN</p>
+            <h2>Finalizar pedido.</h2>
             <form
+              noValidate
               aria-busy={busy}
               onSubmit={(e) => {
                 e.preventDefault();
@@ -333,27 +534,41 @@ export default function Checkout() {
             >
               <fieldset disabled={busy} class="checkout-fields">
                 {campaign.coupon.enabled && (
-                  <CouponField
-                    items={items}
-                    delivery={delivery}
-                    code={code}
-                    onChange={changeCoupon}
-                  />
+                  <details
+                    class="compact-accordion coupon-accordion"
+                    open={
+                      !!code ||
+                      pricing.qualifyingSubtotal >= campaign.coupon.minSubtotal
+                    }
+                  >
+                    <summary>
+                      {code
+                        ? `Cupón ${code} activo`
+                        : `¿Tienes cupón? (${campaign.coupon.code} = ${campaign.coupon.percent}% OFF)`}
+                    </summary>
+                    <CouponField
+                      items={items}
+                      delivery={delivery}
+                      code={code}
+                      onChange={changeCoupon}
+                    />
+                  </details>
                 )}
                 <div class="delivery-heading">
                   <span>02</span>
-                  <h3>¿Cómo llega a tus manos?</h3>
+                  <h3>¿Cómo quieres recibirlo?</h3>
                 </div>
                 <div class="delivery-options">
                   {[
-                    ['stand', 'Nos vemos en el stand', 'Retiro sin costo'],
+                    ['stand', 'Retiro en stand', 'Gratis · sin envío'],
                     [
                       'home',
-                      'Llévenmela a casa',
+                      'Envío a domicilio',
                       `Envío referencial ${money(storeConfig.shipping)}`,
                     ],
                   ].map(([value, label, hint]) => (
                     <button
+                      key={value}
                       type="button"
                       class={`delivery-choice ${delivery === value ? 'active' : ''}`}
                       aria-pressed={delivery === value}
@@ -377,35 +592,34 @@ export default function Checkout() {
                 </div>
                 {delivery === 'stand' ? (
                   <p class="checkout-hint">
-                    {storeConfig.stand}. Confirma lugar y horario con el equipo
-                    antes de ir.
+                    {storeConfig.stand}. Confirmas hora exacta por WhatsApp.
                   </p>
                 ) : (
                   <p class="checkout-hint">
-                    Cobertura y tarifa final se confirman por WhatsApp antes de
-                    pagar.
+                    Confirmamos cobertura y tarifa exacta contigo por WhatsApp
+                    antes de cobrar.
                   </p>
                 )}
                 {field(
                   'name',
                   delivery === 'stand'
-                    ? 'Tu nombre o como te conocen'
-                    : 'Tu nombre completo',
+                    ? 'Tu nombre o alias *'
+                    : 'Tu nombre completo *',
                   'text',
-                  '¿Cómo te llamamos?',
+                  'Ej.: Camila Pérez',
                 )}
                 {delivery === 'home' && (
                   <>
-                    {field('phone', 'Tu WhatsApp', 'tel', 'Ej.: 0991234567')}
+                    {field('phone', 'Tu WhatsApp *', 'tel', 'Ej.: 0991234567')}
                     {field(
                       'address',
-                      'Sector y dirección',
+                      'Sector y dirección *',
                       'text',
                       'Calle, número, barrio o sector',
                     )}
                     {field(
                       'reference',
-                      'Una referencia para encontrarte',
+                      'Referencia para llegar *',
                       'text',
                       'Edificio, color de casa, local cercano…',
                     )}
@@ -413,7 +627,7 @@ export default function Checkout() {
                 )}
                 <div class="totals">
                   <div>
-                    <span>Tus productos</span>
+                    <span>Productos</span>
                     <span>{money(pricing.subtotal)}</span>
                   </div>
                   {pricing.comboDiscount > 0 && (
@@ -424,7 +638,7 @@ export default function Checkout() {
                   )}
                   {pricing.promotionDiscount > 0 && (
                     <div class="discount-row">
-                      <span>{pricing.promotionLabel}</span>
+                      <span>Cupón {pricing.promotionLabel}</span>
                       <span>−{money(pricing.promotionDiscount)}</span>
                     </div>
                   )}
@@ -435,7 +649,7 @@ export default function Checkout() {
                         : 'Envío referencial'}
                     </span>
                     <span>
-                      {pricing.shipping ? money(pricing.shipping) : 'Sin costo'}
+                      {pricing.shipping ? money(pricing.shipping) : 'Gratis'}
                     </span>
                   </div>
                   <div class="grand">
@@ -445,51 +659,94 @@ export default function Checkout() {
                 </div>
                 {pricing.discount > 0 && (
                   <div class="savings-pill">
-                    ✳ Te estás ahorrando {money(pricing.discount)}.
+                    ✳ Estás ahorrando {money(pricing.discount)} en este pedido.
                   </div>
                 )}
-                <p class="error" role="alert">
-                  {error}
-                </p>
-                {error && isWhatsAppConfigured() && (
-                  <a
-                    class="text-link"
-                    href={whatsappUrl(
-                      orderMessage(
-                        items,
-                        customer,
-                        delivery,
-                        'CONSULTA SIN RESERVA',
-                        effectiveCode,
-                      ),
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Consultar esta bolsa sin reservar ↗
-                  </a>
+                {error && (
+                  <p class="error checkout-inline-error" role="alert">
+                    {error}
+                  </p>
                 )}
                 <button
                   class="button full checkout-submit"
                   type="submit"
                   disabled={busy}
                 >
-                  {busy ? 'Guardando tu mezcla…' : 'Reservar mi mezcla'}
-                  <span aria-hidden="true">↗</span>
+                  {busy
+                    ? 'Guardando tu pedido…'
+                    : 'Confirmar pedido y reservar'}
+                  <span aria-hidden="true">→</span>
                 </button>
-                <p class="checkout-hint">
-                  Al reservar guardamos tu pedido y apartamos sus unidades.
-                  Después envías el resumen por WhatsApp y coordinamos pago y
-                  entrega.
-                </p>
+                <div class="checkout-flow-info">
+                  <strong>¿Qué pasa cuando confirmas?</strong>
+                  <p>
+                    1) Guardamos tu pedido en nuestro sistema y apartamos tus
+                    unidades. 2) En la siguiente pantalla verás tu código y el
+                    botón para enviárnoslo por WhatsApp.
+                  </p>
+                </div>
               </fieldset>
             </form>
             <p class="checkout-no-payment">
-              Aquí todavía no se realiza ningún cobro.
+              Aquí todavía no se realiza ningún cobro en línea.
             </p>
           </div>
         </aside>
       </div>
+      {orderHistorySection}
+
+      {showErrorPopup && error && (
+        <div
+          class="modal-backdrop"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="checkout-error-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowErrorPopup(false);
+          }}
+        >
+          <div class="modal-card modal-error">
+            <span class="modal-badge error-badge" aria-hidden="true">
+              !
+            </span>
+            <h2 id="checkout-error-title">Falta revisar algo en tu pedido</h2>
+            <p class="modal-note">{error}</p>
+            <div class="modal-actions">
+              <button
+                type="button"
+                class="button full"
+                onClick={() => {
+                  setShowErrorPopup(false);
+                  const invalid = document.querySelector<HTMLInputElement>(
+                    '[aria-invalid="true"]',
+                  );
+                  invalid?.focus();
+                }}
+              >
+                Revisar y corregir
+              </button>
+              {isWhatsAppConfigured() && (
+                <a
+                  class="choice full"
+                  href={whatsappUrl(
+                    orderMessage(
+                      items,
+                      customer,
+                      delivery,
+                      'CONSULTA SIN RESERVA',
+                      effectiveCode,
+                    ),
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Consultar carrito por WhatsApp ↗
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

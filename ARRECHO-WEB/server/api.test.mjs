@@ -1,41 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import http from 'node:http';
 import { randomBytes } from 'node:crypto';
+import catalog from './catalog.json' with { type: 'json' };
+import { createMemoryDatabase } from './memory-db.mjs';
+import { createHandler } from './app.mjs';
 
 test(
   'API protects admin, reserves atomically, deduplicates retries and restores cancelled stock',
   { timeout: 20000 },
   async () => {
-    const folder = await mkdtemp(join(tmpdir(), 'arrecho-api-test-'));
     const password = randomBytes(24).toString('hex');
-    const child = spawn(process.execPath, ['server/api.mjs'], {
-      env: {
-        ...process.env,
-        API_PORT: '0',
-        API_HOST: '127.0.0.1',
-        PUBLIC_ORIGIN: '',
-        DATABASE_URL: '',
-        POSTGRES_URL: '',
-        VERCEL: '',
-        NODE_ENV: 'test',
-        DATABASE_PATH: join(folder, 'test.sqlite'),
-        ADMIN_PASSWORD: password,
-      },
-      stdio: ['ignore', 'pipe', 'pipe'],
+    const db = createMemoryDatabase();
+    const handler = await createHandler({
+      db,
+      catalog,
+      password,
+      production: false,
     });
+    const server = http.createServer(handler);
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address();
     try {
-      const port = await new Promise((resolve, reject) => {
-        child.stdout.on('data', (b) => {
-          const m = b.toString().match(/puerto (\d+)/);
-          if (m) resolve(m[1]);
-        });
-        child.once('exit', (c) => reject(Error('API exit ' + c)));
-        child.once('error', reject);
-      });
       const origin = `http://127.0.0.1:${port}`;
       let cookie = '';
       async function call(
@@ -82,7 +68,7 @@ test(
       cookie = login.cookie.split(';')[0];
       assert.match(login.cookie, /HttpOnly/);
       for (const [sku, quantity] of [
-        ['de-ley:Negro', 2],
+        ['de-ley:Crudo natural', 2],
         ['sol', 6],
       ])
         assert.equal(
@@ -120,7 +106,7 @@ test(
           {
             key: 'test',
             toteId: 'de-ley',
-            variant: 'Negro',
+            variant: 'Crudo natural',
             price: 0,
             quantity: 2,
             pins: [{ id: 'sol', quantity: 3, position: 'Centro', price: 0 }],
@@ -220,7 +206,7 @@ test(
         true,
       );
       for (const [sku, quantity] of [
-        ['tu-frase:Negro', 1],
+        ['tu-frase:Crudo natural', 1],
         ['tu-pin', 3],
       ])
         assert.equal(
@@ -242,7 +228,7 @@ test(
           {
             key: 'custom-test',
             toteId: 'tu-frase',
-            variant: 'Negro',
+            variant: 'Crudo natural',
             quantity: 1,
             customText: 'Mi ñaño & yo',
             pins: [
@@ -282,7 +268,7 @@ test(
         3,
       );
       for (const [sku, quantity] of [
-        ['de-ley:Negro', 2],
+        ['de-ley:Crudo natural', 2],
         ['sol', 6],
       ]) {
         const current = (await call('/stock')).data.inventory.find(
@@ -303,19 +289,19 @@ test(
       const discounted = await call('/orders', 'POST', {
         ...payload,
         idempotency: randomBytes(16).toString('hex'),
-        coupon: 'deuna10',
+        coupon: 'ismac',
         total: 0,
         discount: 1000,
       });
       assert.equal(discounted.status, 200);
       assert.equal(discounted.data.totals.total, 33.6);
       assert.equal(discounted.data.totals.promotionDiscount, 3.4);
-      assert.match(discounted.data.message, /DEUNA10/);
+      assert.match(discounted.data.message, /ISMAC/);
       assert.match(discounted.data.message, /33,60/);
       const savedDiscount = (
         await call('/admin/data', 'GET', undefined, true)
       ).data.orders.find((o) => o.id === discounted.data.id);
-      assert.equal(savedDiscount.totals.couponCode, 'DEUNA10');
+      assert.equal(savedDiscount.totals.couponCode, 'ISMAC');
       assert.equal(savedDiscount.totals.discount, 5.4);
       await call('/logout', 'POST', {}, true);
       assert.equal(
@@ -323,11 +309,8 @@ test(
         401,
       );
     } finally {
-      if (child.exitCode === null) {
-        child.kill();
-        await new Promise((r) => child.once('exit', r));
-      }
-      await rm(folder, { recursive: true, force: true });
+      await new Promise((resolve) => server.close(resolve));
+      await db.close();
     }
   },
 );

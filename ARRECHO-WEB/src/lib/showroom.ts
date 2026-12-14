@@ -110,17 +110,11 @@ export function installShowroom(
     }
     svg.setAttribute(
       'aria-label',
-      `Vista ilustrativa de tote ${selected.name}, ${fabric}`,
+      `Vista ilustrativa de tote ${selected.name}, tela beige`,
     );
-    svg
-      .querySelector('[data-tote-body]')
-      ?.setAttribute('fill', fabric === 'Negro' ? '#292923' : '#eadfc8');
-    svg
-      .querySelector('[data-tote-handle]')
-      ?.setAttribute('stroke', fabric === 'Negro' ? '#41423a' : '#c9b99b');
-    svg
-      .querySelector('[data-tote-stitch]')
-      ?.setAttribute('stroke', fabric === 'Negro' ? '#77756a' : '#c9b99b');
+    svg.querySelector('[data-tote-body]')?.setAttribute('fill', '#eadfc8');
+    svg.querySelector('[data-tote-handle]')?.setAttribute('stroke', '#c9b99b');
+    svg.querySelector('[data-tote-stitch]')?.setAttribute('stroke', '#c9b99b');
     buttons.forEach((button) =>
       button.setAttribute(
         'aria-pressed',
@@ -133,7 +127,7 @@ export function installShowroom(
         String(button.dataset.fabric === fabric),
       ),
     );
-    if (selection) selection.textContent = `${selected.name} · ${fabric}`;
+    if (selection) selection.textContent = `${selected.name} · Beige`;
     if (number)
       number.textContent = `0${designs.indexOf(selected) + 1} / 0${designs.length}`;
     if (link) link.href = showroomLink(selected.id, fabric);
@@ -289,8 +283,7 @@ export function installShowroom(
   fabrics.forEach((button) =>
     listen(button, 'click', () => {
       const next = button.dataset.fabric;
-      if ((next !== 'Negro' && next !== 'Crudo natural') || next === fabric)
-        return;
+      if (next !== 'Crudo natural' || next === fabric) return;
       fabric = next;
       animateSelection();
     }),

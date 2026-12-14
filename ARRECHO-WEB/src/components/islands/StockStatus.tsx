@@ -19,14 +19,14 @@ export default function StockStatus({
     );
   if (!stock.rows) return <p class="stock-note">Consultando disponibilidad…</p>;
   const rows = stock.rows.filter((s) =>
-    tote ? s.sku.startsWith(id + ':') : s.sku === id,
+    tote ? s.sku === `${id}:Crudo natural` : s.sku === id,
   );
   return (
     <div class="stock-note" aria-live="polite">
       {rows.length ? (
         rows.map((s) => (
           <span key={s.sku} class={s.quantity ? 'in-stock' : 'out-stock'}>
-            {tote ? `${s.sku.slice(id.length + 1)}: ` : ''}
+            {tote ? 'Beige: ' : ''}
             {s.quantity ? `${s.quantity} disponibles` : 'Agotado por ahora'}
           </span>
         ))

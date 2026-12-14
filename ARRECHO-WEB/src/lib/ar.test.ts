@@ -22,7 +22,7 @@ test('optional WebAR scene preserves configuration and rejects unsafe URL protoc
 import { parseDesign, type Design } from './design';
 const design: Design = {
   tote: 'tu-frase',
-  variant: 'Negro',
+  variant: 'Crudo natural',
   customText: 'De aquí, con cariño',
   counts: { 'tu-pin': 2 },
   pinTexts: { 'tu-pin': 'De una' },

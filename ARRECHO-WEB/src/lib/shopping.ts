@@ -61,7 +61,7 @@ export function repriceItem(value: unknown): CartItem {
     };
   }
   const tote = totes.find((t) => t.id === value.toteId);
-  if (!tote || !['Negro', 'Crudo natural'].includes(value.variant || ''))
+  if (!tote || value.variant !== 'Crudo natural')
     throw Error('Esta tote necesita revisión en el personalizador.');
   if (tote.customizable && phraseError(value.customText))
     throw Error('Revisa la frase de tu tote.');

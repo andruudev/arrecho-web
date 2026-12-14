@@ -39,7 +39,7 @@ export default function QuickAdd({ product }: { product: Product }) {
           ? 'Comprobando…'
           : quantity === 0
             ? 'Agotado por ahora'
-            : 'Añadir a mi bolsa +'}
+            : 'Agregar al carrito +'}
       </button>
       {href && (
         <a
@@ -49,11 +49,25 @@ export default function QuickAdd({ product }: { product: Product }) {
           rel="noopener noreferrer"
           aria-label={`Consultar ${product.name} por WhatsApp`}
         >
-          {quantity === 0 ? 'Consultar disponibilidad' : 'Comprar por WhatsApp'}{' '}
+          {quantity === 0
+            ? 'Consultar disponibilidad'
+            : 'Consultar por WhatsApp'}{' '}
           ↗
         </a>
       )}
-      <p role="status">{status}</p>
+      {status && (
+        <p
+          role="status"
+          class={status.includes('Ya está') ? 'success' : 'error'}
+        >
+          {status}{' '}
+          {status.includes('Ya está') && (
+            <a class="text-link" href="/carrito">
+              Ir al carrito →
+            </a>
+          )}
+        </p>
+      )}
     </>
   );
 }

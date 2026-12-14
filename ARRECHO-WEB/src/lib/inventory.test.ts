@@ -11,7 +11,7 @@ const a: CartItem = {
   key: 'a',
   toteId: 'de-ley',
   name: 'Tote De ley',
-  variant: 'Negro',
+  variant: 'Crudo natural',
   price: 18,
   quantity: 2,
   pins: [{ id: 'sol', name: 'Sol', quantity: 3, price: 2, position: 'Centro' }],
@@ -25,8 +25,8 @@ test('availability combines shared pin stock and quantities across different des
     quantity: 1,
   };
   const rows = [
-    { sku: 'de-ley:Negro', quantity: 2 },
-    { sku: 'chulla-vida:Negro', quantity: 1 },
+    { sku: 'de-ley:Crudo natural', quantity: 2 },
+    { sku: 'chulla-vida:Crudo natural', quantity: 1 },
     { sku: 'sol', quantity: 8 },
   ];
   assert.equal(inventoryRequirements([a, b]).sol.quantity, 9);
@@ -38,24 +38,21 @@ test('missing SKU is unconfirmed, zero is sold out, and fabrics remain distinct'
   const result = checkAvailability(
     [a],
     [
-      { sku: 'de-ley:Crudo natural', quantity: 10 },
+      { sku: 'chulla-vida:Crudo natural', quantity: 10 },
       { sku: 'sol', quantity: 0 },
     ],
   );
-  assert.deepEqual(result.unconfirmed, ['Tote De ley · Negro']);
+  assert.deepEqual(result.unconfirmed, ['Tote De ley · Crudo natural']);
   assert.equal(result.shortages[0].available, 0);
   assert.equal(productAvailability(null, 'de-ley', true), null);
   assert.equal(productAvailability([], 'de-ley', true), null);
   assert.equal(
     productAvailability(
-      [
-        { sku: 'de-ley:Negro', quantity: 3 },
-        { sku: 'de-ley:Crudo natural', quantity: 2 },
-      ],
+      [{ sku: 'de-ley:Crudo natural', quantity: 2 }],
       'de-ley',
       true,
     ),
-    5,
+    2,
   );
 });
 test('stock responses reject invalid quantities rather than presenting them as available', () => {

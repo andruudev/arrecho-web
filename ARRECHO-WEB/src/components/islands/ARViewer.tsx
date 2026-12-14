@@ -304,20 +304,14 @@ export default function ARViewer() {
           role="group"
           aria-label="Tela de tu tote"
         >
-          {['Crudo natural', 'Negro'].map((variant) => (
-            <button
-              class={`choice ${design.variant === variant ? 'active' : ''}`}
-              key={variant}
-              aria-pressed={design.variant === variant}
-              onClick={() => update({ variant })}
-            >
-              <span
-                class={`fabric-swatch ${variant === 'Negro' ? 'black' : ''}`}
-                aria-hidden="true"
-              ></span>
-              {variant}
-            </button>
-          ))}
+          <button
+            class="choice active"
+            aria-pressed={true}
+            onClick={() => update({ variant: 'Crudo natural' })}
+          >
+            <span class="fabric-swatch" aria-hidden="true"></span>
+            Beige (crudo natural)
+          </button>
         </div>
         {pinCount > 0 && (
           <p class="ar-pin-summary">

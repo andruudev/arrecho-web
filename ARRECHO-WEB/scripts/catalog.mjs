@@ -7,7 +7,7 @@ writeFileSync(
       totes,
       pines,
       extras,
-      variants: ['Crudo natural', 'Negro'],
+      variants: ['Crudo natural'],
       config: {
         promotions: storeConfig.promotions,
         shipping: storeConfig.shipping,

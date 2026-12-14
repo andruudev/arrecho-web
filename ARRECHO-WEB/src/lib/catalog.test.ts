@@ -73,8 +73,8 @@ test('type, custom designs, sort and stock filters combine consistently', () => 
   );
   assert.deepEqual(
     filterCatalog(products, { ...defaultFilters(), available: true }, [
-      { sku: 'bacan:Negro', quantity: 0 },
-      { sku: 'tu-frase:Negro', quantity: 2 },
+      { sku: 'bacan:Crudo natural', quantity: 0 },
+      { sku: 'tu-frase:Crudo natural', quantity: 2 },
     ]).map((p) => p.id),
     ['tu-frase'],
   );

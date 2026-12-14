@@ -22,10 +22,7 @@ export function parseDesign(raw: string | null): Design | null {
   try {
     if (!raw || raw.length > 8000) return null;
     const d = JSON.parse(raw);
-    if (
-      !totes.some((t) => t.id === d.tote) ||
-      !['Crudo natural', 'Negro'].includes(d.variant)
-    )
+    if (!totes.some((t) => t.id === d.tote) || d.variant !== 'Crudo natural')
       return null;
     const counts: Design['counts'] = {},
       points: Design['points'] = {};

@@ -19,7 +19,6 @@ export default function TotePreview({
   onPointerUp: (e: PointerEvent) => void;
 }) {
   const tote = totes.find((t) => t.id === design.tote)!,
-    black = design.variant === 'Negro',
     lines = tote.customizable
       ? phraseLines(design.customText || 'A tu manera')
       : tote.phrase.split('\n');
@@ -30,7 +29,7 @@ export default function TotePreview({
       class="ar-tote-overlay"
       viewBox="0 0 800 1000"
       role="img"
-      aria-label={`Vista ilustrativa de ${tote.name}, ${design.variant}`}
+      aria-label={`Vista ilustrativa de ${tote.name}, tela beige`}
     >
       <g
         transform={`translate(${position.x * 8} ${position.y * 10}) rotate(${position.rotation}) scale(${position.scale * 1.35}) translate(-180 -200)`}
@@ -43,17 +42,14 @@ export default function TotePreview({
         <path
           d="M119 119V79C119 6 241 6 241 79v40"
           fill="none"
-          stroke={black ? '#41423a' : '#c9b99b'}
+          stroke="#c9b99b"
           stroke-width="19"
         />
-        <path
-          d="M73 104L287 104 310 357Q180 384 50 357Z"
-          fill={black ? '#292923' : '#eadfc8'}
-        />
+        <path d="M73 104L287 104 310 357Q180 384 50 357Z" fill="#eadfc8" />
         <path
           d="M81 114L279 114M65 346Q180 370 297 346"
           fill="none"
-          stroke={black ? '#77756a' : '#c9b99b'}
+          stroke="#c9b99b"
           stroke-width="2"
           stroke-dasharray="4 4"
         />

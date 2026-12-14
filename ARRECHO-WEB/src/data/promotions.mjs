@@ -2,7 +2,7 @@
 export const promotionConfig = {
   coupon: {
     enabled: true,
-    code: 'DEUNA10',
+    code: 'ISMAC',
     percent: 10,
     minSubtotal: 20,
     maxDiscount: 5,

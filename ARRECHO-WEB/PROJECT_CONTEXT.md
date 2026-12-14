@@ -63,7 +63,8 @@ El arranque crea si faltan `inventory`, `orders`, `sessions`, `rate_limits`; inc
 
 - USD. Tote base: $12; pin individual del personalizador: $2.
 - Combo automático: descuento de $1 por tote con al menos 3 pines. Una tote + 3 pines suma $18 antes del combo y $17 después.
-- Cupón activo `DEUNA10`: 10% sobre productos después del combo, mínimo $20, ahorro máximo $5; nunca descuenta envío.
+- Cupón activo `ISMAC`: 10% sobre productos después del combo, mínimo $20, ahorro máximo $5; nunca descuenta envío.
+- Tela única disponible para totes: beige (`Crudo natural`); se retiró la variante negra del catálogo activo (`scripts/catalog.mjs` genera 23 SKU: 13 totes beige, 7 pines y 3 extras).
 - Dúo de panas: $2 por cada dos totes, implementado pero desactivado. Si se activa junto al cupón, se elige el mejor ahorro adicional; cupón y dúo no se acumulan entre sí. El combo sí se suma al mejor ahorro adicional.
 - Retiro en stand sin costo. Envío referencial de $3, con cobertura y tarifa final por confirmar antes del pago.
 - Trío de pines y pack sorpresa: $5 cada uno. Llavero: $3. Son inventarios independientes; reservar un pack no descuenta tres pines sueltos.
@@ -107,16 +108,17 @@ La edición guarda un snapshot en esa pestaña durante una hora. Reemplaza la me
 
 ## 8. Estado local y privacidad
 
-| Clave                       | Almacenamiento / finalidad                                                                                                                          |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `arrecho-cart-v1`           | localStorage: bolsa.                                                                                                                                |
-| `arrecho-designs`           | localStorage: hasta 8 mezclas; conservar compatibilidad.                                                                                            |
-| `arrecho-favorites-v1`      | localStorage: hasta 24 productos favoritos.                                                                                                         |
-| `arrecho-last-mix-v1`       | localStorage: última selección, sin datos del cliente, contacto ni código/mensaje de pedido.                                                        |
-| `arrecho-coupon`            | sessionStorage: código aplicado.                                                                                                                    |
-| `arrecho-order-request`     | sessionStorage: digest/clave de reintento; se limpia tras una reserva exitosa.                                                                      |
-| `arrecho-last-receipt-v1`   | sessionStorage: último resumen durante dos horas; INCLUYE datos de entrega en su texto. Se elimina al cerrar el resumen o al consultar uno vencido. |
-| `arrecho-cart-edit:<token>` | sessionStorage: snapshot de edición, válido durante una hora.                                                                                       |
+| Clave                       | Almacenamiento / finalidad                                                                                                                           |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `arrecho-cart-v1`           | localStorage: bolsa.                                                                                                                                 |
+| `arrecho-designs`           | localStorage: hasta 8 mezclas; conservar compatibilidad.                                                                                             |
+| `arrecho-favorites-v1`      | localStorage: hasta 24 productos favoritos.                                                                                                          |
+| `arrecho-last-mix-v1`       | localStorage: última selección, sin datos del cliente, contacto ni código/mensaje de pedido.                                                         |
+| `arrecho-coupon`            | sessionStorage: código aplicado.                                                                                                                     |
+| `arrecho-order-request`     | sessionStorage: digest/clave de reintento; se limpia tras una reserva exitosa.                                                                       |
+| `arrecho-last-receipt-v1`   | sessionStorage: último resumen durante dos horas; INCLUYE datos de entrega en su texto. Se elimina al cerrar el resumen o al consultar uno vencido.  |
+| `arrecho-order-history-v1`  | localStorage: hasta 10 pedidos confirmados recientes (código, fecha, entrega, artículos, totales y resumen) con opción manual para borrar historial. |
+| `arrecho-cart-edit:<token>` | sessionStorage: snapshot de edición, válido durante una hora.                                                                                        |
 
 Favoritos/bolsa no requieren cuenta ni se sincronizan entre dispositivos. Cerrar un resumen no cancela el pedido en base de datos. El CSV del panel contiene códigos, fechas, cantidades, estados e importes; excluye nombres, contactos, direcciones y frases. No es comprobante fiscal.
 
@@ -191,3 +193,14 @@ El usuario pidió existencias para probar todos los productos. `npm run api:demo
 Se utiliza con `npm run dev` en otra terminal y la tienda en `http://127.0.0.1:4321`. No ejecutar a la vez `npm run api` y `npm run api:demo`; comparten puerto. La configuración `.env.local` existente no se modifica. Los pedidos de demo persisten en su propia base, ignorada por Git; usar datos ficticios y no enviar WhatsApp. Para volver al entorno habitual basta detener la API de demo e iniciar la API normal.
 
 Verificación: la API de demo devuelve los 36 SKU con 50 unidades desde el proxy de Astro, tanto con localhost como con 127.0.0.1. En una base SQLite temporal distinta se reservó una compra con las 26 combinaciones de tote/tela, los 7 pines y los 3 extras: todos los SKU bajaron de 50 a 49, y cancelar devolvió todos a 50. No se dejaron estos pedidos en la base de demo ni se usó producción. `npm run check` aprobado: 54 pruebas, 23 páginas, cero errores/advertencias/hints y presupuestos aprobados. Se verificó además el rechazo de ejecución en producción y de orígenes externos; el proxy local acepta solicitudes de compra desde el origen de demo.
+
+## 16. Logo oficial, UX de compra simplificada, tela beige única y cupón ISMAC
+
+- Logo oficial: `public/logo-arrecho.png` sustituye el wordmark tipográfico en encabezado y pie de página (`src/layouts/BaseLayout.astro`), junto con `public/favicon.svg` alineado a la marca.
+- Navegación: enlaces claros (`Inicio`, `Catálogo`, `Personalizar tote`, `Reciclaje`, `Mis pedidos`) en escritorio y menú hamburguesa accesible (`[data-menu-toggle]`, `#mobile-nav`) en pantallas menores o iguales a 900 px; el badge del carrito usa la etiqueta «Carrito» con icono.
+- Portada: héroe directo que explica en segundos qué vende la tienda (tote bags beige personalizadas $12 + pines reciclados $2) y el flujo de compra en 3 pasos.
+- Catálogo y reglas: se eliminó el color negro de las totes dejando únicamente `Crudo natural` (mostrado como Beige en interfaz) y se cambió el cupón de descuento de `DEUNA10` a `ISMAC` en `src/data/promotions.mjs`.
+- Personalizador (`/armar-tote`): selector desplegable `<select>` para frases, acordeón compacto para pines uno por uno, presets rápidos, botón «Agregar al carrito» con pop-up de confirmación (`role="dialog"`) que aclara que el pedido aún no se envía, botón «Comprar ahora» hacia `/carrito` y pop-up de errores (`role="alertdialog"`).
+- Carrito y pedidos (`/carrito`): acordeones para extras y cupón, explicación explícita del flujo de confirmación («Confirmar pedido y reservar» guarda el pedido y abre el paso de WhatsApp), pop-ups de validación/errores, comprobante en 2 pasos (`OrderReceipt.tsx`) y sección persistente «Mis pedidos realizados» (`arrecho-order-history-v1` en `localStorage`) con botón «Volver a pedir esto» y reenvío por WhatsApp aunque el usuario siga comprando.
+
+Verificación de esta etapa: `npm run check` aprobado con 55 pruebas unitarias y de API en SQLite temporal, 23 páginas compiladas sin errores/advertencias/hints de Astro y presupuestos de assets dentro de los límites (portada CSS 14,3 KiB gzip, JS 17,6 KiB gzip; carrito y armador CSS 12,5 KiB gzip, JS 25,5 KiB gzip; fuentes 58,0 KiB). Cambios locales sin publicar.

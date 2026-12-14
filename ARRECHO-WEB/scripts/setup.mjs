@@ -5,10 +5,10 @@ if (existsSync('.env.local')) {
 } else {
   writeFileSync(
     '.env.local',
-    `ADMIN_PASSWORD=${randomBytes(24).toString('base64url')}\nDATABASE_PATH=.data/arrecho.sqlite\n`,
+    `ADMIN_PASSWORD=${randomBytes(24).toString('base64url')}\n# Pega aquí la URI Transaction Pooler de Supabase (puerto 6543):\nDATABASE_URL=\n`,
     { mode: 0o600 },
   );
   console.log(
-    'Acceso privado generado en .env.local. Usa ADMIN_PASSWORD para entrar en /equipo. No publiques este archivo.',
+    'Archivo .env.local creado con ADMIN_PASSWORD. Completa DATABASE_URL con tu URI de Supabase antes de iniciar `npm run api`. No publiques este archivo.',
   );
 }

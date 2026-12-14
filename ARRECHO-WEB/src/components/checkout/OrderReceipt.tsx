@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { money, whatsappUrl, type CartItem } from '../../lib/cart';
 import type { Receipt } from '../../lib/checkout';
 import { isWhatsAppConfigured } from '../../lib/whatsapp';
+
 export default function OrderReceipt({
   receipt,
   items,
@@ -14,32 +15,46 @@ export default function OrderReceipt({
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState('');
+  const [waClicked, setWaClicked] = useState(false);
+
   return (
     <section class="receipt-layout">
       <div class="receipt-card" id="order-success" tabIndex={-1}>
-        <p class="eyebrow">TU MEZCLA YA TIENE NOMBRE Y APELLIDO</p>
+        <p class="eyebrow">PASO 1 COMPLETADO · PEDIDO GUARDADO</p>
         <span class="receipt-mark" aria-hidden="true">
           ✓
         </span>
         <h2>
-          ¡De una!
+          ¡Listo! Tu pedido
           <br />
-          Ahora conversemos.
+          quedó reservado.
         </h2>
-        <p>
-          Tu pedido está guardado. Envía el resumen por WhatsApp para confirmar
-          pago y entrega con el equipo.
-        </p>
+        <div class="receipt-steps" aria-label="Estado del pedido">
+          <div class="receipt-step done">
+            <span aria-hidden="true">✓</span>
+            <span>
+              <strong>1. Guardado en nuestro sistema:</strong> ya apartamos tus
+              productos con el código <b>{receipt.id}</b>.
+            </span>
+          </div>
+          <div class={`receipt-step ${waClicked ? 'done' : 'pending'}`}>
+            <span aria-hidden="true">{waClicked ? '✓' : '2'}</span>
+            <span>
+              <strong>2. Último paso:</strong> pulsa el botón de WhatsApp para
+              enviarnos tu pedido y coordinar pago y entrega.
+            </span>
+          </div>
+        </div>
         <div class="receipt-code">
-          <span>GUARDA TU CÓDIGO</span>
+          <span>CÓDIGO DE TU PEDIDO</span>
           <strong>{receipt.id}</strong>
           <span>
-            Total del pedido <b>{money(receipt.totals.total)}</b>
+            Total a coordinar <b>{money(receipt.totals.total)}</b>
           </span>
         </div>
         {receipt.totals.discount > 0 && (
           <p class="saving-note">
-            Te llevas {money(receipt.totals.discount)} de ahorro en esta mezcla.
+            Ahorraste {money(receipt.totals.discount)} en este pedido.
           </p>
         )}
         {isWhatsAppConfigured() && (
@@ -48,52 +63,65 @@ export default function OrderReceipt({
             href={whatsappUrl(receipt.message)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => setWaClicked(true)}
           >
-            Enviar mi resumen por WhatsApp <span>↗</span>
+            Enviar mi pedido por WhatsApp ahora <span>↗</span>
           </a>
         )}
+        {waClicked && (
+          <p class="notice" role="status">
+            Se abrió WhatsApp con tu pedido listo. Envía ese mensaje en el chat
+            para que nuestro equipo te confirme.
+          </p>
+        )}
         <button
+          type="button"
           class="choice full receipt-copy"
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(receipt.message);
-              setCopied('Pedido copiado. Ya puedes compartirlo.');
+              setCopied('Pedido copiado. Ya puedes pegarlo en WhatsApp.');
             } catch {
-              setCopied('Selecciona el texto del resumen para copiarlo.');
+              setCopied('Selecciona el texto de la derecha para copiarlo.');
             }
           }}
         >
-          Copiar pedido
+          Copiar texto del pedido
         </button>
         <p role="status">{copied}</p>
         {notice && <p class="notice">{notice}</p>}
         {items.length > 0 && (
           <p class="notice">
             Tienes {items.reduce((s, i) => s + i.quantity, 0)} productos nuevos
-            en tu bolsa.{' '}
-            <button class="stock-retry" onClick={onClose}>
-              Preparar otro pedido
+            en tu carrito.{' '}
+            <button type="button" class="stock-retry" onClick={onClose}>
+              Volver al carrito para otro pedido
             </button>
           </p>
         )}
-        <a class="text-link" href="/catalogo" onClick={onClose}>
-          Seguir mirando la colección ↗
-        </a>
-        <a class="text-link receipt-favorites" href="/favoritas">
-          Ver mi última mezcla ↗
-        </a>
+        <div class="receipt-links">
+          <button
+            type="button"
+            class="choice full receipt-copy"
+            onClick={onClose}
+          >
+            Seguir comprando (conservar en Mis pedidos)
+          </button>
+          <a class="text-link" href="/catalogo" onClick={onClose}>
+            Ver más productos del catálogo ↗
+          </a>
+        </div>
         <p class="checkout-hint">
-          El pedido aún no está pagado ni confirmado por el equipo. Puedes
-          recuperar este resumen en esta pestaña durante dos horas. Cerrarlo no
-          cancela el pedido.
+          Tu pedido queda guardado abajo en «Mis pedidos realizados» aunque
+          sigas comprando o cierres este aviso.
         </p>
       </div>
       <div class="receipt-detail">
-        <p class="eyebrow">TODO LO QUE ELEGISTE, EN UN SOLO LUGAR</p>
-        <h3>Tu resumen para el equipo</h3>
+        <p class="eyebrow">RESUMEN DE LO QUE COMPRASTE</p>
+        <h3>Detalle del pedido {receipt.id}</h3>
         <pre class="order-preview">{receipt.message}</pre>
-        <button class="stock-retry" onClick={onClose}>
-          Cerrar y quitar este resumen de la pestaña
+        <button type="button" class="stock-retry" onClick={onClose}>
+          Ocultar esta tarjeta (seguirá en Mis pedidos)
         </button>
       </div>
     </section>

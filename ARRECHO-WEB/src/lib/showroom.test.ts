@@ -6,13 +6,13 @@ import { installShowroom } from './showroom';
 
 test('showroom selections open the real customizer with the chosen fabric and no surprise products', () => {
   const url = new URL(
-    showroomLink('full-corazon', 'Negro'),
+    showroomLink('full-corazon', 'Crudo natural'),
     'https://arrecho.test',
   );
   const design = parseDesign(url.searchParams.get('mix'));
   assert.equal(url.pathname, '/armar-tote');
   assert.equal(design?.tote, 'full-corazon');
-  assert.equal(design?.variant, 'Negro');
+  assert.equal(design?.variant, 'Crudo natural');
   assert.deepEqual(design?.counts, {});
 });
 test('pointer depth is bounded and remains finite during hidden or resized layouts', () => {
@@ -70,7 +70,7 @@ function fixture() {
   svg.nodes.set('[data-tote-print]', new NodeStub());
   const first = new NodeStub(),
     second = new NodeStub(),
-    black = new NodeStub();
+    beige = new NodeStub();
   first.dataset = {
     design: 'que-bestia',
     name: '¡Qué bestia!',
@@ -83,11 +83,11 @@ function fixture() {
     color: '#6755a0',
     lines: '["DE","LEY."]',
   };
-  black.dataset = { fabric: 'Negro' };
+  beige.dataset = { fabric: 'Crudo natural' };
   root.groups.set('[data-design]', [first, second]);
-  root.groups.set('[data-fabric]', [black]);
+  root.groups.set('[data-fabric]', [beige]);
   root.groups.set('[data-showroom-control]', [spin]);
-  return { root, svg, link, spin, first, second, black, selection };
+  return { root, svg, link, spin, first, second, beige, selection };
 }
 test('reduced motion and a failed animation chunk preserve functional selections and clean listeners', async () => {
   const previous = ['window', 'document', 'matchMedia'].map(
@@ -126,25 +126,25 @@ test('reduced motion and a failed animation chunk preserve functional selections
       };
     const stop = installShowroom(f.root as unknown as HTMLElement, loader);
     f.second.dispatchEvent(new Event('click'));
-    f.black.dispatchEvent(new Event('click'));
+    f.beige.dispatchEvent(new Event('click'));
     assert.equal(requests, 0);
     assert.equal(f.spin.hidden, true);
     assert.equal(
       new URL(f.link.href, 'http://localhost').searchParams.has('mix'),
       true,
     );
-    assert.equal(f.selection.textContent, 'De ley · Negro');
+    assert.equal(f.selection.textContent, 'De ley · Beige');
     assert.equal(f.second.attrs.get('aria-pressed'), 'true');
     stop();
     f.first.dispatchEvent(new Event('click'));
-    assert.equal(f.selection.textContent, 'De ley · Negro');
+    assert.equal(f.selection.textContent, 'De ley · Beige');
     reduce = false;
     const g = fixture(),
       cleanup = installShowroom(g.root as unknown as HTMLElement, loader);
     await Promise.resolve();
     assert.equal(requests, 1);
     g.second.dispatchEvent(new Event('click'));
-    assert.equal(g.selection.textContent, 'De ley · Crudo natural');
+    assert.equal(g.selection.textContent, 'De ley · Beige');
     assert.equal(g.spin.hidden, true);
     cleanup();
   } finally {

@@ -44,7 +44,7 @@ test('favorites validate stored products, preserve legacy mixes and notify every
     assert.equal(changes, 2);
     const legacy: Design = {
       tote: 'de-ley',
-      variant: 'Negro',
+      variant: 'Crudo natural',
       counts: { sol: 1, flor: 0 },
       points: { 'sol:0': [20, 30], 'flor:0': [10, 10] },
     };

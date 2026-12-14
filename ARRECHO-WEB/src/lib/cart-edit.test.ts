@@ -18,7 +18,7 @@ import {
 import type { Design } from './design';
 const design: Design = {
   tote: 'tu-frase',
-  variant: 'Negro',
+  variant: 'Crudo natural',
   customText: 'Mi ñaño',
   counts: { 'tu-pin': 2 },
   pinTexts: { 'tu-pin': 'De una' },
@@ -73,7 +73,7 @@ test('cart editing preserves exact pin positions, quantities and concurrent cart
       new Response(
         JSON.stringify({
           inventory: [
-            { sku: 'tu-frase:Negro', quantity: 5 },
+            { sku: 'tu-frase:Crudo natural', quantity: 5 },
             { sku: 'tu-pin', quantity: 3 },
             { sku: 'llavero', quantity: 5 },
           ],
@@ -86,7 +86,7 @@ test('cart editing preserves exact pin positions, quantities and concurrent cart
       new Response(
         JSON.stringify({
           inventory: [
-            { sku: 'tu-frase:Negro', quantity: 5 },
+            { sku: 'tu-frase:Crudo natural', quantity: 5 },
             { sku: 'tu-pin', quantity: 4 },
             { sku: 'llavero', quantity: 5 },
           ],
