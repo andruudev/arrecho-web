@@ -253,3 +253,7 @@ En ajustes posteriores de la portada, la tarjeta de historia de marca queda rect
 ## Ajuste responsive del personalizador
 
 En `/armar-tote`, la ilustración de la tote reducía el espacio superior del asa y podía cruzarse visualmente con la etiqueta de tela en móvil. Se reserva más altura para la vista previa y se limita el ancho de la tote a 230 px hasta 680 px. También se corrigió el fondo decorativo del constructor, que extendía el ancho de página con márgenes negativos. Vista comprobada a 320, 390, 709, 858 y 1280 px: sin desplazamiento horizontal ni imágenes rotas. `npm run check`: 57 pruebas, 23 rutas estáticas, Astro sin errores y presupuestos de rendimiento aprobados.
+
+El CTA de “¿La frase es tuya? Mejor.” ahora separa texto y flecha en elementos propios. Hasta 680 px se presenta en una fila naranja de ancho completo debajo del texto, con el copy ajustable a dos líneas en 320 px. Vista revisada a 320, 390, 520, 680 y 709 px. `npm run check`: 57 pruebas, 23 rutas estáticas y presupuesto de CSS aprobado (20,5 KiB gzip para portada).
+
+El CTA “Ver los pines” de `#tapas` tiene la misma estructura para móvil y tablet: texto y flecha separados, fila naranja completa hasta 760 px. La columna de texto puede contraerse sin forzar el ancho de la sección. Revisado a 320, 390, 520, 680 y 709 px, sin scroll horizontal. `npm run check`: 57 pruebas, 23 rutas estáticas y CSS de portada 20,4 KiB gzip.
