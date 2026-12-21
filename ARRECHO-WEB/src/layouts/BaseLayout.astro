@@ -44,16 +44,12 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <a class="skip" href="#main">
       Saltar al contenido
     </a>
-    <div class="announcement">
-      {path === '/' ? (
-        <>FRASES ECUATORIANAS · PINES CON OTRA VIDA · PIDES POR WHATSAPP</>
-      ) : (
-        <>
-          TOTES BEIGE $12 · PINES $2 · CUPÓN <strong>ISMAC</strong>{' '}
-          <span>10% OFF DESDE $20</span>
-        </>
-      )}
-    </div>
+    {path !== '/' && (
+      <div class="announcement">
+        TOTES BEIGE $12 · PINES $2 · CUPÓN <strong>ISMAC</strong>{' '}
+        <span>10% OFF DESDE $20</span>
+      </div>
+    )}
     <header class="header-shell">
       <div class="header wrap">
         <a href="/" class="brand-logo-link" aria-label="Arrecho inicio">

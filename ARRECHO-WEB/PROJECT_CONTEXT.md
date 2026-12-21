@@ -257,3 +257,5 @@ En `/armar-tote`, la ilustración de la tote reducía el espacio superior del as
 El CTA de “¿La frase es tuya? Mejor.” ahora separa texto y flecha en elementos propios. Hasta 680 px se presenta en una fila naranja de ancho completo debajo del texto, con el copy ajustable a dos líneas en 320 px. Vista revisada a 320, 390, 520, 680 y 709 px. `npm run check`: 57 pruebas, 23 rutas estáticas y presupuesto de CSS aprobado (20,5 KiB gzip para portada).
 
 El CTA “Ver los pines” de `#tapas` tiene la misma estructura para móvil y tablet: texto y flecha separados, fila naranja completa hasta 760 px. La columna de texto puede contraerse sin forzar el ancho de la sección. Revisado a 320, 390, 520, 680 y 709 px, sin scroll horizontal. `npm run check`: 57 pruebas, 23 rutas estáticas y CSS de portada 20,4 KiB gzip.
+
+La franja superior de precios/cupón se omite en `/` para que la portada abra directamente en la navegación; continúa en las rutas internas. Comprobado en el navegador: cero `.announcement` en inicio, una en catálogo. `npm run check` pasó con 57 pruebas, 23 rutas y presupuesto de portada 20,4 KiB gzip.
