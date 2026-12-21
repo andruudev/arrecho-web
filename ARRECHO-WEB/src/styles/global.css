@@ -2234,8 +2234,11 @@ input[type='checkbox'] {
     position: static;
   }
   .preview {
-    min-height: 390px;
-    padding-inline: 20px;
+    min-height: 400px;
+    padding: 110px 12px 24px;
+  }
+  .bag-shape {
+    width: min(230px, 100%);
   }
   .preview-card {
     padding: 18px;
@@ -2461,9 +2464,8 @@ input[type='checkbox'] {
     padding: 15px 12px;
   }
   .preview {
-    min-height: 360px;
-    padding-inline: 4px;
-    padding-top: 90px;
+    min-height: 380px;
+    padding: 105px 4px 22px;
   }
   .preview-bottom {
     font-size: 10px;
@@ -4799,7 +4801,7 @@ arrecho-marquee.marquee {
   z-index: -1;
   content: '';
   pointer-events: none;
-  inset: 0 -4vw auto;
+  inset: 0 0 auto;
   height: 460px;
   opacity: 0.46;
   background:
