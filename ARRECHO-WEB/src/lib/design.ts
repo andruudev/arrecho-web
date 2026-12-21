@@ -3,6 +3,8 @@ import {
   personalizationLimits,
   normalizePhrase,
   phraseError,
+  customToteError,
+  isValidImageId,
 } from '../data/personalization.mjs';
 export type Design = {
   tote: string;
@@ -10,6 +12,7 @@ export type Design = {
   counts: Record<string, number>;
   points: Record<string, [number, number]>;
   customText?: string;
+  customImageId?: string;
   pinTexts?: Record<string, string>;
 };
 export const initialDesign = (): Design => ({
@@ -52,8 +55,17 @@ export function parseDesign(raw: string | null): Design | null {
     if (total > personalizationLimits.maxPins) return null;
     const result: Design = { tote: d.tote, variant: d.variant, counts, points };
     if (d.customText !== undefined) {
-      if (phraseError(d.customText)) return null;
-      result.customText = normalizePhrase(d.customText);
+      const normalized = normalizePhrase(d.customText);
+      if (
+        typeof d.customText !== 'string' ||
+        normalized.length > personalizationLimits.tote
+      )
+        return null;
+      if (normalized) result.customText = normalized;
+    }
+    if (d.customImageId !== undefined) {
+      if (!isValidImageId(d.customImageId)) return null;
+      result.customImageId = d.customImageId;
     }
     if (d.pinTexts !== undefined) {
       const texts: Record<string, string> = {};
@@ -68,7 +80,10 @@ export function parseDesign(raw: string | null): Design | null {
     }
     if (
       totes.find((t) => t.id === d.tote)?.customizable &&
-      phraseError(result.customText)
+      customToteError({
+        customText: result.customText,
+        customImageId: result.customImageId,
+      })
     )
       return null;
     if (

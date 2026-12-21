@@ -62,6 +62,33 @@ test('personalized tote and pin phrases survive a shared link', () => {
   const url = new URL(designLink(design, 'https://arrecho.test'));
   assert.deepEqual(parseDesign(url.searchParams.get('mix')), design);
 });
+test('personalized tote supports phrase only, image only, or both in shared links', () => {
+  const imageOnly = {
+    tote: 'tu-frase',
+    variant: 'Crudo natural',
+    counts: {},
+    points: {},
+    customImageId: 'IMG-00112233445566778899',
+  };
+  assert.deepEqual(
+    parseDesign(
+      new URL(designLink(imageOnly, 'https://arrecho.test')).searchParams.get(
+        'mix',
+      ),
+    ),
+    imageOnly,
+  );
+  const both = {
+    ...imageOnly,
+    customText: 'Con diseño y frase',
+  };
+  assert.deepEqual(
+    parseDesign(
+      new URL(designLink(both, 'https://arrecho.test')).searchParams.get('mix'),
+    ),
+    both,
+  );
+});
 test('shared links reject missing or oversized custom phrases and too many pins', () => {
   const d = {
     tote: 'tu-frase',

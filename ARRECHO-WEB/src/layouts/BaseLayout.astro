@@ -10,7 +10,7 @@ import SavedBadge from '../components/islands/SavedBadge';
 const {
   noindex = false,
   title = 'Lo nuestro te queda bien',
-  description = 'Una tote para tus planes, una frase que va contigo y pines con otra vida. Arma tu mezcla ecuatoriana con Arrecho, desde $12.',
+  description = 'Totes de tela beige con frases ecuatorianas, la tuya o tu imagen, y pines de tapas recuperadas. Ármala y pídela por WhatsApp.',
 } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
@@ -40,107 +40,157 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body data-page={path}>
+  <body data-page={path} class:list={[path === '/' && 'home-page']}>
     <a class="skip" href="#main">
       Saltar al contenido
     </a>
     <div class="announcement">
-      TOTES BEIGE DESDE $12 · PINES RECICLADOS $2 · CUPÓN <strong>ISMAC</strong>{' '}
-      <span>10% OFF DESDE $20</span>
+      {path === '/' ? (
+        <>FRASES ECUATORIANAS · PINES CON OTRA VIDA · PIDES POR WHATSAPP</>
+      ) : (
+        <>
+          TOTES BEIGE $12 · PINES $2 · CUPÓN <strong>ISMAC</strong>{' '}
+          <span>10% OFF DESDE $20</span>
+        </>
+      )}
     </div>
-    <header class="header wrap">
-      <a href="/" class="brand-logo-link" aria-label="Arrecho inicio">
-        <img
-          src="/logo-arrecho.png"
-          alt="Arrecho"
-          width="165"
-          height="44"
-          class="brand-logo"
-          decoding="async"
-        />
-      </a>
-      <nav class="desktop-nav" aria-label="Principal">
-        <a aria-current={path === '/' ? 'page' : undefined} href="/">
-          Inicio
+    <header class="header-shell">
+      <div class="header wrap">
+        <a href="/" class="brand-logo-link" aria-label="Arrecho inicio">
+          <img
+            src="/logo-arrecho.png"
+            alt="Arrecho"
+            width="165"
+            height="44"
+            class="brand-logo"
+            decoding="async"
+          />
         </a>
-        <a
-          aria-current={path === '/catalogo' ? 'page' : undefined}
-          href="/catalogo"
-        >
-          Catálogo
-        </a>
-        <a
-          aria-current={path === '/armar-tote' ? 'page' : undefined}
-          href="/armar-tote"
-        >
-          Personalizar tote
-        </a>
-        <a href="/#circular">Reciclaje</a>
-        <a href="/carrito#mis-pedidos">Mis pedidos</a>
-      </nav>
-      <div class="header-actions">
-        <SavedBadge client:load />
-        <CartBadge client:load />
-        <button
-          type="button"
-          class="menu-toggle"
-          aria-expanded="false"
-          aria-controls="mobile-nav"
-          aria-label="Abrir menú de navegación"
-          data-menu-toggle
-        >
-          <span class="menu-bars" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </span>
-          <span class="menu-toggle-label">Menú</span>
-        </button>
+        <nav class="desktop-nav" aria-label="Principal">
+          <a aria-current={path === '/' ? 'page' : undefined} href="/">
+            Inicio
+          </a>
+          <a
+            aria-current={path === '/catalogo' ? 'page' : undefined}
+            href="/catalogo"
+          >
+            Catálogo
+          </a>
+          <a
+            aria-current={path === '/armar-tote' ? 'page' : undefined}
+            href="/armar-tote"
+          >
+            Personalizar
+          </a>
+          <a href="/#nosotros">Nosotros</a>
+          <a href="/carrito#mis-pedidos">Mis pedidos</a>
+        </nav>
+        <div class="header-actions">
+          <SavedBadge client:load />
+          <CartBadge client:load />
+          <button
+            type="button"
+            class="menu-orb"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+            aria-label="Abrir menú de navegación"
+            data-menu-toggle
+          >
+            <span class="menu-orb-lines" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </span>
+          </button>
+        </div>
       </div>
     </header>
     <div id="mobile-nav" class="mobile-nav-drawer" hidden data-mobile-nav>
-      <nav class="wrap mobile-nav-list" aria-label="Menú principal">
-        <a href="/" aria-current={path === '/' ? 'page' : undefined}>
-          <strong>Inicio</strong>
-          <span>Qué es Arrecho y cómo funciona</span>
+      <div class="wrap mobile-nav-inner">
+        <div class="mobile-nav-head">
+          <span>EXPLORA ARRECHO</span>
+          <button
+            type="button"
+            class="mobile-nav-close"
+            aria-label="Cerrar menú"
+            data-menu-close
+          >
+            ✕
+          </button>
+        </div>
+        <nav class="mobile-nav-list" aria-label="Menú principal">
+          <a href="/" aria-current={path === '/' ? 'page' : undefined}>
+            <b>01</b>
+            <div>
+              <strong>Inicio</strong>
+              <span>Frases, pines y cómo pedir</span>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            href="/catalogo"
+            aria-current={path === '/catalogo' ? 'page' : undefined}
+          >
+            <b>02</b>
+            <div>
+              <strong>Catálogo y combos</strong>
+              <span>Totes, pines y combos listos</span>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            href="/armar-tote"
+            aria-current={path === '/armar-tote' ? 'page' : undefined}
+          >
+            <b>03</b>
+            <div>
+              <strong>Personalizar tote</strong>
+              <span>Tu imagen, tu frase, tus pines</span>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a href="/#nosotros">
+            <b>04</b>
+            <div>
+              <strong>Sobre nosotros</strong>
+              <span>Giuliana, Kristel y Jeyson</span>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a href="/ar" aria-current={path === '/ar' ? 'page' : undefined}>
+            <b>05</b>
+            <div>
+              <strong>Probador digital</strong>
+              <span>Mira tu tote en pantalla o cámara</span>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            href="/favoritas"
+            aria-current={path === '/favoritas' ? 'page' : undefined}
+          >
+            <b>06</b>
+            <div>
+              <strong>Guardados</strong>
+              <span>Tus diseños y productos favoritos</span>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            href="/carrito#mis-pedidos"
+            aria-current={path === '/carrito' ? 'page' : undefined}
+          >
+            <b>07</b>
+            <div>
+              <strong>Mi carrito y pedidos</strong>
+              <span>Finalizar compra o ver pedidos anteriores</span>
+            </div>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </nav>
+        <a class="button full mobile-nav-cta" href="/armar-tote">
+          Armar la mía <span>↗</span>
         </a>
-        <a
-          href="/catalogo"
-          aria-current={path === '/catalogo' ? 'page' : undefined}
-        >
-          <strong>Catálogo</strong>
-          <span>Ver todas las totes, pines y llaves</span>
-        </a>
-        <a
-          href="/armar-tote"
-          aria-current={path === '/armar-tote' ? 'page' : undefined}
-        >
-          <strong>Personalizar mi tote</strong>
-          <span>Elige frase o escribe la tuya + pines</span>
-        </a>
-        <a href="/#circular">
-          <strong>Reciclaje y canje de tapas</strong>
-          <span>Cómo hacemos los pines con tapas</span>
-        </a>
-        <a href="/ar" aria-current={path === '/ar' ? 'page' : undefined}>
-          <strong>Probador digital</strong>
-          <span>Visualiza tu tote en pantalla o cámara</span>
-        </a>
-        <a
-          href="/favoritas"
-          aria-current={path === '/favoritas' ? 'page' : undefined}
-        >
-          <strong>Favoritas</strong>
-          <span>Tus diseños guardados</span>
-        </a>
-        <a
-          href="/carrito#mis-pedidos"
-          aria-current={path === '/carrito' ? 'page' : undefined}
-        >
-          <strong>Mi carrito y pedidos</strong>
-          <span>Finalizar compra o revisar pedidos anteriores</span>
-        </a>
-      </nav>
+      </div>
     </div>
     <main id="main">
       <slot />
@@ -162,23 +212,28 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         />
       </a>
       <p>
-        Tote bags reutilizables y pines de tapas recuperadas.
+        Totes para salir y pines de tapas con otra vida. Paga con tarjeta,
+        DeUna, transferencia o efectivo.
         <br />
-        <small>ISMAC · From Ecuador with 🩷</small>
+        <small>ISMAC · Proyecto de marketing · From Ecuador with 🩷</small>
       </p>
       <div class="footer-links">
         <a href="/catalogo">Catálogo</a>
         <a href="/armar-tote">Personalizar</a>
+        <a href="/#nosotros">Sobre nosotros</a>
         <a href="/ar">Probador digital</a>
         <a href="/carrito#mis-pedidos">Mis pedidos</a>
       </div>
-      <span>Hecho en Ecuador · Pagos y entrega por WhatsApp.</span>
+      <span>
+        Hecho en Ecuador · Datos 100% protegidos y compra por WhatsApp.
+      </span>
     </footer>
     <WhatsAppLink floating />
-    {['/', '/catalogo'].includes(path) && <PageMotion />}
+    {path !== '/equipo' && <PageMotion />}
     <script is:inline>
       (() => {
         const btn = document.querySelector('[data-menu-toggle]');
+        const closeBtn = document.querySelector('[data-menu-close]');
         const nav = document.querySelector('[data-mobile-nav]');
         if (!btn || !nav) return;
         const setOpen = (open) => {
@@ -189,8 +244,12 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         btn.addEventListener('click', () =>
           setOpen(btn.getAttribute('aria-expanded') !== 'true'),
         );
+        closeBtn?.addEventListener('click', () => {
+          setOpen(false);
+          btn.focus();
+        });
         nav.addEventListener('click', (e) => {
-          if (e.target.closest('a')) setOpen(false);
+          if (e.target.closest('a') || e.target === nav) setOpen(false);
         });
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape' && !nav.hidden) {

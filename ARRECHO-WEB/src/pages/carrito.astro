@@ -5,14 +5,20 @@ import Checkout from '../components/islands/Checkout';
 
 <BaseLayout title="Tu carrito">
   <div class="wrap">
-    <div class="page-head">
+    <div
+      class="page-head route-head route-cart"
+      data-route-mark="03 / TU PEDIDO"
+      data-reveal
+    >
       <p class="eyebrow">CARRITO Y PEDIDOS</p>
-      <h1>Finaliza tu compra.</h1>
+      <h1>Revisa y confirma tu pedido.</h1>
       <p>
-        Revisa tus productos, ingresa tus datos para reservar el stock y envía
-        tu código por WhatsApp para coordinar pago y entrega.
+        Ingresa tu nombre y WhatsApp para apartar tus productos, elige retiro o
+        envío y coordina el pago (tarjeta, DeUna, transferencia o efectivo).
       </p>
     </div>
-    <Checkout client:load />
+    <div data-reveal>
+      <Checkout client:load />
+    </div>
   </div>
 </BaseLayout>

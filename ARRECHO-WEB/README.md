@@ -2,16 +2,16 @@
 
 # Arrecho · tienda Astro
 
-Tienda mobile-first con Astro, pequeñas islas Preact y API Node con SQLite local o Postgres en Vercel. Node >=22.23.4 requerido (Node 26 recomendado).
+Tienda mobile-first con Astro, pequeñas islas Preact, GSAP + Lenis y API Node conectada exclusivamente a Postgres/Supabase en Vercel. Node >=22.23.4 requerido (Node 24+ recomendado).
 
 ## Estructura
 
-- `src/data/store.ts`: modelos, productos, especificaciones y configuración pública.
+- `src/data/store.ts`: modelos, combos, precios referenciales, equipo fundador y configuración pública.
 - `src/lib/`: carrito local, precios, validación de diseños, enlaces WhatsApp y cliente de API.
 - `src/components/static/`: ilustraciones SVG y enlaces estáticos de WhatsApp.
 - `src/components/islands/`: badge, personalizador, checkout, catálogo, disponibilidad y panel privado.
 - `src/pages/`: inicio, catálogo, fichas, personalizador, carrito, AR y equipo.
-- `server/`: API, reglas de pedidos e inventario SQLite, catálogo generado y pruebas.
+- `server/`: API, reglas de pedidos, adaptador Postgres (`pg`), almacenamiento en memoria para demo/pruebas y catálogo generado.
 
 La landing solo hidrata el badge; no carga cámara, panel ni personalizador. Las transiciones básicas usan CSS; las interacciones avanzadas de portada, catálogo y armador cargan GSAP bajo demanda y respetan movimiento reducido. La interfaz usa la paleta corporativa: verde `#499B15`, naranja `#F97A01`, amarillo `#FDD269` y crema `#FFF5A3`, con tonos derivados para fondos y texto accesible. Los colores de estampados y telas se conservan. Las fuentes se sirven localmente con `font-display: swap`.
 
@@ -32,28 +32,24 @@ npm run build
 
 Las pruebas incluyen API HTTP con base temporal, autenticación, stock y cancelaciones; necesitan permiso de puertos locales. El build genera las páginas públicas en `dist/`. `npm run preview` permite ver esas páginas, pero la API necesita el proxy del despliegue para funcionar; para probar la tienda completa usa `npm run api` y `npm run dev`.
 
-## Pedidos e inventario persistentes (segunda etapa)
+## Pedidos e inventario persistentes
 
-La web pública sigue siendo estática. La API Node guarda pedidos y reserva stock en transacciones. El panel `/equipo` exige sesión con cookie HttpOnly; sus endpoints no exponen pedidos sin autenticación. El precio se recalcula en servidor. Cancelar un pedido devuelve sus unidades una sola vez. Las existencias iniciales son **cero**: carga unidades reales antes de abrir ventas.
+La web pública sigue siendo estática. La API Node guarda pedidos, imágenes personalizadas (`custom_images`) y stock en Postgres/Supabase mediante transacciones con bloqueo asesor. El panel `/equipo` exige sesión con cookie HttpOnly; sus endpoints no exponen pedidos sin autenticación. El precio se recalcula en servidor. Cancelar un pedido devuelve sus unidades una sola vez. Las existencias iniciales se cargan en `30` unidades por SKU (y `/equipo` incluye un botón para reponer a mínimo `30`).
 
-Para trabajar localmente (Node >=22.23.4):
+Para trabajar localmente con tu base de desarrollo en Supabase (Node >=22.23.4):
 
 ```sh
 npm install
-npm run setup
-npm run api   # dejar en una terminal
-npm run dev   # otra terminal; /api se redirige al backend
+npm run setup   # crea .env.local con ADMIN_PASSWORD y plantilla de DATABASE_URL
+npm run api     # dejar en una terminal (requiere DATABASE_URL)
+npm run dev     # otra terminal; /api se redirige al backend
 ```
 
-`npm run setup` crea `.env.local` con una contraseña aleatoria sin sobrescribir una existente. Abre ese archivo localmente, copia `ADMIN_PASSWORD` y entra en `/equipo`. El archivo y `.data/` están excluidos de Git. La sesión dura 8 horas; cambiar ADMIN_PASSWORD invalida las sesiones, y reiniciar la API conserva el acceso hasta el vencimiento. No publiques la contraseña.
+Para probar compras locales **sin conectarte a Supabase ni usar SQLite**, ejecuta **`npm run api:demo` en lugar de `npm run api`**, junto a `npm run dev`, y abre **http://127.0.0.1:4321**. Utiliza un almacén temporal en memoria (`server/memory-db.mjs`) con 50 unidades ficticias por SKU. Rechaza ejecutarse en producción/Vercel. Usa datos ficticios y no envíes el resumen a WhatsApp durante estas pruebas.
 
-Para probar compras con todos los productos, ejecuta **`npm run api:demo` en lugar de `npm run api`**, junto a `npm run dev`, y abre **http://127.0.0.1:4321**. Para reservar, usa ese origen exacto (`http://127.0.0.1:4321`). Cada inicio carga al menos 50 unidades ficticias de los 36 SKU (cada tote/tela, pin y extra) en `.data/compras-demo.sqlite`. Esta base es independiente de la habitual: el comando ignora `DATABASE_URL`, `POSTGRES_URL` y `DATABASE_PATH`, solo escucha en la máquina local y rechaza ejecutarse en producción/Vercel. Conserva pedidos de prueba entre reinicios y no borra registros. Usa datos ficticios y no envíes el resumen a WhatsApp durante estas pruebas. `/equipo` usa la contraseña local existente. Para volver al inventario habitual, detén la API de demo e inicia `npm run api`. No ejecutes ambas API a la vez: comparten el puerto 4322.
-
-1. En Inventario, introduce el stock disponible por diseño/tela, pin y pack ya armado.
-2. Preparar el pedido en el checkout guarda los datos y reserva existencias, aunque el cliente no llegue a enviar el mensaje de WhatsApp. No marca el pago como realizado.
-3. Revisa pedidos nuevos y confirma manualmente conversación y pago. Cambia nuevo → confirmado → preparado → entregado, o cancela para liberar unidades.
-4. Las reservas no vencen automáticamente. Revisa y cancela pedidos abandonados desde el panel. Los pedidos cancelados pagados requieren gestionar cualquier devolución fuera de la web.
-5. El panel muestra los últimos 500 pedidos, tiene búsqueda y filtros. Actualiza para ver cambios; las modificaciones de stock detectan conflictos concurrentes.
+1. En `/equipo`, revisa pedidos (incluyendo imágenes subidas por clientes en totes personalizadas) o ajusta stock por diseño y pin.
+2. Confirmar el pedido en `/carrito` guarda los datos y reserva existencias en Postgres; luego el cliente envía su resumen por WhatsApp para coordinar el pago (tarjeta, DeUna, transferencia o efectivo).
+3. Cambia estados manualmente: nuevo → confirmado → preparado → entregado, o cancela para liberar unidades.
 
 La disponibilidad pública sale de `/api/stock`. El catálogo del servidor se genera desde `src/data/store.ts` al ejecutar build o api. **Reinicia la API y reconstruye la web después de modificar precios/configuración.** Los packs se contabilizan como existencias independientes de los pines sueltos.
 

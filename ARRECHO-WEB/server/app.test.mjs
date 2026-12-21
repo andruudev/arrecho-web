@@ -149,6 +149,9 @@ test('Postgres initialization enables RLS on customer, session and inventory tab
     async exec(sql) {
       statements.push(sql);
     },
+    async get() {
+      return undefined;
+    },
     async run() {
       return { changes: 1 };
     },
@@ -159,7 +162,14 @@ test('Postgres initialization enables RLS on customer, session and inventory tab
     password: 'private-supabase-test-password',
   });
   const sql = statements.join('\n');
-  for (const table of ['inventory', 'orders', 'sessions', 'rate_limits'])
+  for (const table of [
+    'inventory',
+    'orders',
+    'sessions',
+    'rate_limits',
+    'custom_images',
+    'app_meta',
+  ])
     assert.match(
       sql,
       new RegExp(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`),

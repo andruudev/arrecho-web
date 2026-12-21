@@ -12,8 +12,12 @@ export function createVercelHandler(initialize) {
       if (
         route !== null &&
         (url.pathname === '/api' || url.pathname === '/api/index')
-      )
-        req.url = '/api/' + route.replace(/^\/+|\/+$/g, '');
+      ) {
+        url.searchParams.delete('route');
+        const qs = url.searchParams.toString();
+        req.url =
+          '/api/' + route.replace(/^\/+|\/+$/g, '') + (qs ? `?${qs}` : '');
+      }
       return await app(req, res);
     } catch (e) {
       initialization = undefined;

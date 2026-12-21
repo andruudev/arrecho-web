@@ -4,6 +4,7 @@ import {
   readSavedDesigns,
   subscribeSaved,
 } from '../../lib/saved';
+
 export default function SavedBadge() {
   const [count, setCount] = useState(0);
   useEffect(() => {
@@ -15,12 +16,25 @@ export default function SavedBadge() {
   return (
     <a
       href="/favoritas"
-      class="saved-link"
-      aria-label={`Mis favoritas: ${count} guardadas`}
+      class="saved-pill"
+      aria-label={`Favoritas: ${count} guardadas`}
+      title="Mis diseños guardados"
     >
-      <span aria-hidden="true">♡</span>
-      <span class="saved-link-label">Favoritas</span>
-      {count > 0 && <b>{count}</b>}
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill={count > 0 ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+      </svg>
+      <span class="saved-pill-label">Guardados</span>
+      {count > 0 && <b class="saved-pill-count">{count}</b>}
     </a>
   );
 }

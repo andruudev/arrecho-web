@@ -10,6 +10,7 @@ export type CartItem = {
   toteId?: string;
   variant?: string;
   customText?: string;
+  customImageId?: string;
   design?: Design;
   pins?: {
     id: string;
@@ -44,6 +45,9 @@ export function isCartItem(i: unknown): i is CartItem {
     (i.variant === undefined || typeof i.variant === 'string') &&
     (i.customText === undefined ||
       (typeof i.customText === 'string' && i.customText.length <= 48)) &&
+    (i.customImageId === undefined ||
+      (typeof i.customImageId === 'string' &&
+        /^IMG-[A-F0-9]{16,24}$/.test(i.customImageId))) &&
     (i.pins === undefined ||
       (Array.isArray(i.pins) &&
         i.pins.length <= 12 &&
@@ -134,13 +138,10 @@ export type Customer = {
 };
 export function validateCustomer(c: Customer, delivery: string) {
   if (!c.name.trim()) return 'Escribe tu nombre o alias.';
-  if (
-    delivery === 'home' &&
-    (!/^[+\d\s()-]{7,20}$/.test(c.phone) ||
-      !c.address.trim() ||
-      !c.reference.trim())
-  )
-    return 'Completa un teléfono válido, dirección y referencia.';
+  if (!/^[+\d\s()-]{7,20}$/.test(c.phone))
+    return 'Escribe un número de WhatsApp válido para confirmar tu pedido.';
+  if (delivery === 'home' && (!c.address.trim() || !c.reference.trim()))
+    return 'Completa la dirección y una referencia para el envío.';
   return '';
 }
 export function orderMessage(

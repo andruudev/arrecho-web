@@ -74,6 +74,21 @@ test('custom phrases are validated, normalized and priced from trusted catalog d
     'tu-frase:Crudo natural': 1,
     'tu-pin': 3,
   });
+  const imageOnly = hydrateItems(
+    [
+      {
+        key: 'img-only',
+        toteId: 'tu-frase',
+        variant: 'Crudo natural',
+        quantity: 1,
+        customImageId: 'IMG-00112233445566778899',
+        pins: [],
+      },
+    ],
+    catalog,
+  );
+  assert.equal(imageOnly[0].customImageId, 'IMG-00112233445566778899');
+  assert.equal(imageOnly[0].customText, undefined);
   assert.throws(() => hydrateItems([{ ...raw[0], customText: ' ' }], catalog));
   assert.throws(() =>
     hydrateItems([{ ...raw[0], customText: 'a'.repeat(49) }], catalog),

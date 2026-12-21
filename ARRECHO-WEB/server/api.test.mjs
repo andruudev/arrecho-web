@@ -17,6 +17,7 @@ test(
       catalog,
       password,
       production: false,
+      initialStock: 0,
     });
     const server = http.createServer(handler);
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -314,3 +315,106 @@ test(
     }
   },
 );
+
+test('API seeds initial stock, stores custom images, requires stand WhatsApp and restocks', async () => {
+  const password = randomBytes(24).toString('hex');
+  const db = createMemoryDatabase();
+  const handler = await createHandler({
+    db,
+    catalog,
+    password,
+    production: false,
+  });
+  const server = http.createServer(handler);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  try {
+    const origin = `http://127.0.0.1:${port}`;
+    const stockRes = await fetch(`${origin}/api/stock`).then((r) => r.json());
+    assert.ok(stockRes.inventory.every((s) => s.quantity === 30));
+
+    const png1x1 =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    const upload = await fetch(`${origin}/api/images`, {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataUrl: png1x1 }),
+    });
+    assert.equal(upload.status, 200);
+    const { id: imageId } = await upload.json();
+    assert.match(imageId, /^IMG-[A-F0-9]{20}$/);
+
+    const imgRes = await fetch(`${origin}/api/images/${imageId}`);
+    assert.equal(imgRes.status, 200);
+    assert.equal(imgRes.headers.get('content-type'), 'image/png');
+
+    const missingPhone = await fetch(`${origin}/api/orders`, {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        idempotency: randomBytes(16).toString('hex'),
+        delivery: 'stand',
+        customer: { name: 'Ana', phone: '' },
+        items: [
+          {
+            key: 'custom-img',
+            toteId: 'tu-frase',
+            variant: 'Crudo natural',
+            quantity: 1,
+            customImageId: imageId,
+            pins: [],
+          },
+        ],
+      }),
+    });
+    assert.equal(missingPhone.status, 400);
+
+    const standOrder = await fetch(`${origin}/api/orders`, {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        idempotency: randomBytes(16).toString('hex'),
+        delivery: 'stand',
+        customer: { name: 'Ana', phone: '0991234567' },
+        items: [
+          {
+            key: 'custom-img',
+            toteId: 'tu-frase',
+            variant: 'Crudo natural',
+            quantity: 1,
+            customImageId: imageId,
+            pins: [],
+          },
+        ],
+      }),
+    });
+    assert.equal(standOrder.status, 200);
+    const orderData = await standOrder.json();
+    assert.match(orderData.message, new RegExp(imageId));
+    assert.match(orderData.message, /0991234567/);
+
+    const login = await fetch(`${origin}/api/login`, {
+      method: 'POST',
+      headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    });
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const restock = await fetch(`${origin}/api/admin/restock`, {
+      method: 'POST',
+      headers: {
+        Origin: origin,
+        'Content-Type': 'application/json',
+        Cookie: cookie,
+      },
+      body: JSON.stringify({ minimum: 35 }),
+    });
+    assert.equal(restock.status, 200);
+    const updatedStock = await fetch(`${origin}/api/stock`).then((r) =>
+      r.json(),
+    );
+    assert.ok(updatedStock.inventory.every((s) => s.quantity >= 35));
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await db.close();
+  }
+});

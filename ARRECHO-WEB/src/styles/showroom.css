@@ -126,8 +126,10 @@
   justify-content: center;
   color: var(--green-ink);
   font:
-    800 24px/1.1 'Barlow Condensed',
+    800 18px/0.95 'Barlow Condensed',
     sans-serif;
+  letter-spacing: 0.04em;
+  text-align: center;
   transform: translateZ(65px) rotate(-12deg);
 }
 .showroom-seal small {
@@ -385,7 +387,7 @@
   .showroom-seal {
     width: 68px;
     height: 68px;
-    font-size: 22px;
+    font-size: 15px;
     left: 6%;
   }
   .showroom-seal small {

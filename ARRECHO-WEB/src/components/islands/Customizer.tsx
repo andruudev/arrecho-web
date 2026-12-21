@@ -4,11 +4,14 @@ import {
   personalizationLimits,
   normalizePhrase,
   phraseError,
+  customToteError,
 } from '../../data/personalization.mjs';
 import { useCustomizerMotion } from '../../lib/use-customizer-motion';
 import { useStock } from '../../lib/use-stock';
 import { checkAvailability } from '../../lib/inventory';
 import { whatsappUrl, productInquiry } from '../../lib/whatsapp';
+import { api } from '../../lib/api';
+import { errorMessage } from '../../lib/errors';
 import { money } from '../../lib/cart';
 import {
   initialDesign,
@@ -40,11 +43,53 @@ const zones = [
   'Abajo',
 ];
 
+type CustomMode = 'phrase' | 'image' | 'both';
+
+async function compressImageToDataUrl(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(Error('No pudimos leer esa imagen.'));
+      el.src = url;
+    });
+    const maxSide = 520;
+    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw Error('No pudimos procesar la imagen en este navegador.');
+    ctx.drawImage(img, 0, 0, width, height);
+    let dataUrl = canvas.toDataURL('image/webp', 0.84);
+    if (!dataUrl.startsWith('data:image/webp')) {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+    }
+    if (dataUrl.length > personalizationLimits.maxImageDataUrl) {
+      dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+    }
+    if (dataUrl.length > personalizationLimits.maxImageDataUrl) {
+      throw Error(
+        'La imagen sigue muy pesada. Prueba con otra más pequeña o sencilla.',
+      );
+    }
+    return dataUrl;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export default function Customizer() {
   const stock = useStock();
   const [editing, setEditing] = useState<CartEdit | null>(null),
     [editError, setEditError] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [localImagePreview, setLocalImagePreview] = useState('');
+  const [customMode, setCustomMode] = useState<CustomMode>('both');
   const [share, setShare] = useState(''),
     [design, setDesign] = useState<Design>(initialDesign),
     [status, setStatus] = useState(''),
@@ -54,6 +99,9 @@ export default function Customizer() {
   const { tote: id, variant, counts, points } = design;
   const tote = totes.find((t) => t.id === id)!;
   const count = Object.values(counts).reduce((s, n) => s + n, 0);
+  const featuredTotes = ['que-bestia', 'chulla-vida', 'de-una']
+    .map((featuredId) => totes.find((item) => item.id === featuredId))
+    .filter((item): item is (typeof totes)[number] => Boolean(item));
 
   useEffect(() => {
     const query = new URLSearchParams(location.search),
@@ -63,14 +111,22 @@ export default function Customizer() {
       if (edit) {
         setEditing(edit);
         setDesign(edit.design);
+        if (edit.design.customImageId && edit.design.customText)
+          setCustomMode('both');
+        else if (edit.design.customImageId) setCustomMode('image');
+        else setCustomMode('phrase');
       } else {
         setEditError(true);
         setError(
           'Esta edición venció o ya fue guardada. Vuelve a tu carrito para abrirla otra vez.',
         );
       }
-    } else if (shared) setDesign(shared);
-    else {
+    } else if (shared) {
+      setDesign(shared);
+      if (shared.customImageId && shared.customText) setCustomMode('both');
+      else if (shared.customImageId) setCustomMode('image');
+      else setCustomMode('phrase');
+    } else {
       const initial = query.get('tote'),
         preset = pinPresets.find((p) => p.id === query.get('preset'));
       setDesign({
@@ -80,7 +136,7 @@ export default function Customizer() {
       });
       if (query.has('mix'))
         setError(
-          'Ese enlace no está completo o corresponde a un color anterior. Aquí tienes la tote beige lista para armar.',
+          'Ese enlace no está completo. Aquí tienes la tote beige lista para armar.',
         );
     }
     const refresh = () => setFavorites(readSavedDesigns());
@@ -104,6 +160,42 @@ export default function Customizer() {
     setShare('');
   }
 
+  function switchCustomMode(mode: CustomMode) {
+    setCustomMode(mode);
+    if (mode === 'phrase') {
+      setLocalImagePreview('');
+      update({ customImageId: undefined });
+    } else if (mode === 'image') {
+      update({ customText: undefined });
+    }
+  }
+
+  async function handleFileUpload(file: File | undefined) {
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setError('Sube una imagen en formato PNG, JPG o WebP.');
+      setModal('error');
+      return;
+    }
+    setUploadingImage(true);
+    setError('');
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      const res = await api<{ id: string }>('/images', {
+        method: 'POST',
+        body: JSON.stringify({ dataUrl }),
+      });
+      setLocalImagePreview(dataUrl);
+      update({ tote: 'tu-frase', customImageId: res.id });
+      setStatus('¡Imagen subida! Ya puedes verla en la vista previa.');
+    } catch (e) {
+      setError(errorMessage(e));
+      setModal('error');
+    } finally {
+      setUploadingImage(false);
+    }
+  }
+
   function point(pin: string, j: number): [number, number] {
     return designPoint(design, pin, j);
   }
@@ -125,7 +217,19 @@ export default function Customizer() {
 
   function validation() {
     if (tote.customizable) {
-      const e = phraseError(design.customText);
+      const activeText = customMode === 'image' ? undefined : design.customText;
+      const activeImg =
+        customMode === 'phrase' ? undefined : design.customImageId;
+      if (customMode === 'both' && (!normalizePhrase(activeText) || !activeImg))
+        return 'En modo Frase + imagen, escribe tu frase y sube tu diseño (o cambia a Solo frase / Solo imagen).';
+      if (customMode === 'image' && !activeImg)
+        return 'Sube una imagen para tu tote personalizada.';
+      if (customMode === 'phrase' && !normalizePhrase(activeText))
+        return 'Escribe la frase para tu tote personalizada.';
+      const e = customToteError({
+        customText: activeText,
+        customImageId: activeImg,
+      });
       if (e) return `Para tu tote: ${e}`;
     }
     for (const p of pines)
@@ -165,13 +269,20 @@ export default function Customizer() {
       tote.price + selected.reduce((s, p) => s + p.price * p.quantity, 0),
     discount = count >= storeConfig.comboPins ? storeConfig.comboDiscount : 0;
 
-  function snapshot() {
+  function snapshot(): Design {
+    const activeText =
+      tote.customizable && customMode !== 'image'
+        ? normalizePhrase(design.customText) || undefined
+        : undefined;
+    const activeImg =
+      tote.customizable && customMode !== 'phrase'
+        ? design.customImageId
+        : undefined;
     return {
       ...design,
       variant: 'Crudo natural',
-      ...(tote.customizable
-        ? { customText: normalizePhrase(design.customText) }
-        : { customText: undefined }),
+      customText: activeText,
+      customImageId: activeImg,
       pinTexts: counts['tu-pin']
         ? { 'tu-pin': normalizePhrase(design.pinTexts?.['tu-pin']) }
         : undefined,
@@ -179,7 +290,7 @@ export default function Customizer() {
   }
 
   async function add(goToCart = false) {
-    if (checking) return false;
+    if (checking || uploadingImage) return false;
     const e = validation();
     if (e) {
       setError(e);
@@ -211,9 +322,9 @@ export default function Customizer() {
       setModal('error');
       return;
     }
-    if (saveDesign(snapshot())) setStatus('Guardada en Mis favoritas.');
+    if (saveDesign(snapshot())) setStatus('Guardada en Guardados.');
     else {
-      setError('No pudimos guardar tu combinación en este navegador.');
+      setError('No pudimos guardar tu diseño en este navegador.');
       setModal('error');
     }
   }
@@ -252,8 +363,12 @@ export default function Customizer() {
   )?.quantity;
   const inquiry = whatsappUrl(productInquiry(tote));
   const phrase = tote.customizable
-    ? normalizePhrase(design.customText) || 'A tu\nmanera'
+    ? normalizePhrase(design.customText) || ''
     : tote.phrase;
+  const activeImageSrc =
+    tote.customizable && customMode !== 'phrase' && design.customImageId
+      ? localImagePreview || `/api/images/${design.customImageId}`
+      : '';
 
   if (editError)
     return (
@@ -294,22 +409,39 @@ export default function Customizer() {
               aria-label={`Vista previa de ${tote.name}, tela beige, ${count} pines`}
             >
               <div class="bag-shape">
-                <div
-                  class={`bag-print ${tote.customizable ? 'custom-print' : ''}`}
-                  style={{
-                    background: tote.color,
-                    '--phrase-size':
-                      phrase.length > 30 ? 6.3 : phrase.length > 16 ? 8 : 11,
-                    '--phrase-fallback':
-                      phrase.length > 30
-                        ? '17px'
-                        : phrase.length > 16
-                          ? '22px'
-                          : '30px',
-                  }}
-                >
-                  {phrase}
-                </div>
+                {activeImageSrc ? (
+                  <div class="bag-custom-art">
+                    <img
+                      src={activeImageSrc}
+                      alt="Tu diseño subido"
+                      class="bag-uploaded-img"
+                    />
+                    {phrase && customMode !== 'image' && (
+                      <span class="bag-uploaded-caption">{phrase}</span>
+                    )}
+                  </div>
+                ) : (
+                  <div
+                    class={`bag-print ${tote.customizable ? 'custom-print' : ''}`}
+                    style={{
+                      background: tote.color,
+                      '--phrase-size':
+                        (phrase || 'A TU MANERA').length > 30
+                          ? 6.3
+                          : (phrase || 'A TU MANERA').length > 16
+                            ? 8
+                            : 11,
+                      '--phrase-fallback':
+                        (phrase || 'A TU MANERA').length > 30
+                          ? '17px'
+                          : (phrase || 'A TU MANERA').length > 16
+                            ? '22px'
+                            : '30px',
+                    }}
+                  >
+                    {phrase || 'A TU\nMANERA'}
+                  </div>
+                )}
                 {selected.flatMap((p) =>
                   Array.from({ length: p.quantity }, (_, j) => {
                     const key = `${p.id}:${j}`,
@@ -367,7 +499,7 @@ export default function Customizer() {
               </div>
             </div>
             <div class="preview-bottom">
-              <span>Total actual: {money(price - discount)}</span>
+              <span>Total: {money(price - discount)}</span>
               <span>
                 {count} {count === 1 ? 'pin' : 'pines'} ✳
               </span>
@@ -378,13 +510,13 @@ export default function Customizer() {
           </p>
           <div class="preview-actions">
             <button class="choice" type="button" onClick={save}>
-              ♡ Guardar diseño
+              🔖 Guardar diseño
             </button>
             <button class="choice" type="button" onClick={shareDesign}>
               Compartir enlace ↗
             </button>
           </div>
-          {!validation() && (
+          {!validation() && !design.customImageId && (
             <a class="text-link preview-ar-link" href={arPath(snapshot())}>
               Probar en mi celular (vista digital) ↗
             </a>
@@ -405,19 +537,79 @@ export default function Customizer() {
           </div>
         </aside>
 
-        <div class="builder-controls" aria-busy={checking}>
-          <fieldset class="builder-control-fields" disabled={checking}>
+        <div class="builder-controls" aria-busy={checking || uploadingImage}>
+          <fieldset
+            class="builder-control-fields"
+            disabled={checking || uploadingImage}
+          >
             <section class="control-block">
               <div class="control-heading">
                 <span>01</span>
                 <div>
-                  <h2>Elige la frase de tu tote ($12)</h2>
-                  <p>Selecciona un diseño listo o escribe tu propia frase.</p>
+                  <h2>Elige tu diseño o sube el tuyo ($12)</h2>
+                  <p>
+                    Escoge una frase lista, o personalízala con tu imagen y/o tu
+                    propia frase.
+                  </p>
                 </div>
               </div>
-              <div class="builder-select-row">
+              <div class="design-picker-grid" aria-label="Diseños destacados">
+                {featuredTotes.map((item, index) => (
+                  <button
+                    type="button"
+                    key={item.id}
+                    class={`design-tile ${id === item.id ? 'active' : ''}`}
+                    aria-pressed={id === item.id}
+                    onClick={() => update({ tote: item.id })}
+                    style={{
+                      '--tile-accent': item.color,
+                      '--tile-index': index,
+                    }}
+                  >
+                    <span class="design-tile-art" aria-hidden="true">
+                      <span>{item.phrase.replace('\n', ' ')}</span>
+                      <i>✳</i>
+                    </span>
+                    <span class="design-tile-meta">
+                      <strong>{item.name}</strong>
+                      <small>{item.description}</small>
+                    </span>
+                    <span class="design-tile-check" aria-hidden="true">
+                      {id === item.id ? '✓' : '↗'}
+                    </span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  class={`design-tile design-tile-custom ${tote.customizable ? 'active' : ''}`}
+                  aria-pressed={Boolean(tote.customizable)}
+                  onClick={() => update({ tote: 'tu-frase' })}
+                >
+                  <span
+                    class="design-tile-art custom-tile-art"
+                    aria-hidden="true"
+                  >
+                    <span>
+                      HECHA
+                      <br />
+                      POR TI
+                    </span>
+                    <i>＋</i>
+                  </span>
+                  <span class="design-tile-meta">
+                    <strong>Tu idea, tu tote</strong>
+                    <small>
+                      Sube tu arte, escribe una frase o combina ambos.
+                    </small>
+                  </span>
+                  <span class="design-tile-check" aria-hidden="true">
+                    {tote.customizable ? '✓' : '↗'}
+                  </span>
+                </button>
+              </div>
+              <div class="builder-select-row builder-all-designs">
                 <label class="field builder-select-field">
-                  Diseño o frase
+                  <span>¿Buscas otra frase?</span>
                   <select
                     aria-label="Elige el diseño o frase de tu tote"
                     value={id}
@@ -426,70 +618,128 @@ export default function Customizer() {
                     {totes.map((t) => (
                       <option key={t.id} value={t.id}>
                         {t.customizable
-                          ? '✎ Escribir mi propia frase ($12)'
+                          ? '✎ Personalizada: subir imagen y/o escribir frase ($12)'
                           : `${t.name} — ${t.description}`}
                       </option>
                     ))}
                   </select>
                 </label>
-                <button
-                  type="button"
-                  class={`choice builder-custom-btn ${tote.customizable ? 'active' : ''}`}
-                  onClick={() => update({ tote: 'tu-frase' })}
-                >
-                  ✎ Tu propia frase
-                </button>
               </div>
-              <details class="compact-accordion">
-                <summary>Ver todos los diseños en botones rápidos</summary>
-                <div class="expression-grid">
-                  {totes
-                    .filter((t) => !t.customizable)
-                    .map((t) => (
+              {tote.customizable && (
+                <div class="custom-studio-panel">
+                  <div
+                    class="custom-mode-tabs"
+                    role="group"
+                    aria-label="Tipo de personalización"
+                  >
+                    {(
+                      [
+                        ['both', 'Frase + imagen'],
+                        ['image', 'Solo imagen'],
+                        ['phrase', 'Solo frase'],
+                      ] as const
+                    ).map(([mode, label]) => (
                       <button
+                        key={mode}
                         type="button"
-                        key={t.id}
-                        class={`expression-choice ${id === t.id ? 'active' : ''}`}
-                        aria-pressed={id === t.id}
-                        onClick={() => update({ tote: t.id })}
+                        class={`choice ${customMode === mode ? 'active' : ''}`}
+                        aria-pressed={customMode === mode}
+                        onClick={() => switchCustomMode(mode)}
                       >
-                        <span
-                          class="expression-dot"
-                          style={{ background: t.color }}
-                        />
-                        {t.name}
-                        <span class="choice-check" aria-hidden="true">
-                          {id === t.id ? '✓' : '↗'}
-                        </span>
+                        {label}
                       </button>
                     ))}
-                </div>
-              </details>
-              {tote.customizable && (
-                <div class="phrase-editor">
-                  <label class="field">
-                    Escribe la frase de tu tote
-                    <textarea
-                      rows={2}
-                      maxLength={personalizationLimits.tote}
-                      value={design.customText || ''}
-                      placeholder="Ej.: De aquí, con cariño y carácter"
-                      onInput={(e) =>
-                        update({ customText: e.currentTarget.value })
-                      }
-                      aria-describedby="tote-phrase-hint"
-                    />
-                  </label>
-                  <div id="tote-phrase-hint" class="input-meta">
-                    <span>
-                      Hasta {personalizationLimits.tote} caracteres. Confirmamos
-                      el arte contigo por WhatsApp.
-                    </span>
-                    <span>
-                      {(design.customText || '').length}/
-                      {personalizationLimits.tote}
-                    </span>
                   </div>
+
+                  {customMode !== 'image' && (
+                    <div class="phrase-editor">
+                      <label class="field">
+                        Tu frase para estampar
+                        <textarea
+                          rows={2}
+                          maxLength={personalizationLimits.tote}
+                          value={design.customText || ''}
+                          placeholder="Ej.: De aquí, con cariño y carácter"
+                          onInput={(e) =>
+                            update({ customText: e.currentTarget.value })
+                          }
+                          aria-describedby="tote-phrase-hint"
+                        />
+                      </label>
+                      <div id="tote-phrase-hint" class="input-meta">
+                        <span>
+                          Hasta {personalizationLimits.tote} caracteres.
+                        </span>
+                        <span>
+                          {(design.customText || '').length}/
+                          {personalizationLimits.tote}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {customMode !== 'phrase' && (
+                    <div class="image-upload-box">
+                      <div class="upload-art" aria-hidden="true">
+                        {activeImageSrc ? (
+                          <img src={activeImageSrc} alt="" />
+                        ) : (
+                          <span>✳</span>
+                        )}
+                      </div>
+                      <div class="upload-copy">
+                        <span class="upload-kicker">TU ARTE, EN EL CENTRO</span>
+                        <strong>
+                          {design.customImageId
+                            ? 'Quedó cargado, ñaño.'
+                            : 'Dale un espacio a tu idea.'}
+                        </strong>
+                        <p>
+                          Elige una imagen desde tu dispositivo. La verás sobre
+                          la tote y nuestro equipo la tendrá presente para
+                          coordinar el estampado contigo.
+                        </p>
+                      </div>
+                      <label class="image-upload-label">
+                        <strong>
+                          {uploadingImage
+                            ? 'Preparando tu diseño…'
+                            : design.customImageId
+                              ? 'Cambiar imagen ↗'
+                              : 'Elegir mi imagen ↗'}
+                        </strong>
+                        <small>
+                          PNG, JPG o WebP · se ajusta para la vista previa
+                        </small>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          onChange={(e) => {
+                            const file = e.currentTarget.files?.[0];
+                            void handleFileUpload(file);
+                            e.currentTarget.value = '';
+                          }}
+                        />
+                      </label>
+                      {design.customImageId && (
+                        <div class="uploaded-image-bar">
+                          <span>
+                            <i /> Imagen lista para tu pedido
+                          </span>
+                          <button
+                            type="button"
+                            class="stock-retry"
+                            onClick={() => {
+                              setLocalImagePreview('');
+                              update({ customImageId: undefined });
+                            }}
+                          >
+                            Quitar imagen
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </section>
@@ -499,7 +749,7 @@ export default function Customizer() {
                 <span>02</span>
                 <div>
                   <h2>Color de tela</h2>
-                  <p>Tela reutilizable única en beige natural.</p>
+                  <p>Tela beige natural, lavable y reutilizable.</p>
                 </div>
               </div>
               <div class="fabric-single-card">
@@ -525,25 +775,152 @@ export default function Customizer() {
                 <div>
                   <h2>Agrega pines reciclados ($2 c/u)</h2>
                   <p>
-                    Opcional. Con 3 o más pines ahorras{' '}
-                    {money(storeConfig.comboDiscount)} automático.
+                    Elige pines sueltos uno por uno o escoge un pack armado más
+                    abajo. Con 3+ pines ahorras{' '}
+                    {money(storeConfig.comboDiscount)}.
                   </p>
                 </div>
               </div>
+
+              <div class="pins-subsection-head">
+                <strong>Los mejores pines por separado ($2 c/u)</strong>
+                {count > 0 && (
+                  <button
+                    type="button"
+                    class="stock-retry"
+                    onClick={() =>
+                      update({ counts: {}, points: {}, pinTexts: {} })
+                    }
+                  >
+                    Quitar pines ({count})
+                  </button>
+                )}
+              </div>
+
+              <div class="pin-options pin-options-compact">
+                {pines.map((p) => (
+                  <article
+                    key={p.id}
+                    class={`pin-option ${counts[p.id] ? 'selected' : ''}`}
+                  >
+                    <div class="pin-option-top">
+                      <span
+                        class={`pin-symbol ${p.symbol.length > 2 ? 'pin-word' : ''}`}
+                      >
+                        {p.symbol}
+                      </span>
+                      <div>
+                        <h3>{p.name}</h3>
+                        <p>{p.description}</p>
+                      </div>
+                      <span class="pin-price">
+                        {money(p.price)}
+                        {stock.rows?.find((s) => s.sku === p.id)?.quantity ===
+                          0 && <small class="pin-soldout">Agotado</small>}
+                      </span>
+                    </div>
+                    {p.customizable && (
+                      <label class="field pin-phrase-field">
+                        Frase del pin
+                        <input
+                          maxLength={personalizationLimits.pin}
+                          placeholder="Ej.: Full amor"
+                          value={design.pinTexts?.[p.id] || ''}
+                          onInput={(e) =>
+                            update({
+                              pinTexts: {
+                                ...design.pinTexts,
+                                [p.id]: e.currentTarget.value,
+                              },
+                            })
+                          }
+                          aria-describedby="pin-phrase-hint"
+                        />
+                        <small id="pin-phrase-hint">
+                          Máximo {personalizationLimits.pin} caracteres.
+                        </small>
+                      </label>
+                    )}
+                    <div class="pin-option-bottom">
+                      {!!counts[p.id] ? (
+                        <label class="pin-zone">
+                          <span class="sr-only">Colocar {p.name} en zona</span>
+                          <select
+                            aria-label={`Colocar ${p.name} en zona`}
+                            value=""
+                            onChange={(e) => {
+                              if (e.currentTarget.value === '') return;
+                              const [x, y] =
+                                  anchors[Number(e.currentTarget.value)],
+                                next = { ...points };
+                              for (let j = 0; j < counts[p.id]; j++)
+                                next[`${p.id}:${j}`] = [
+                                  Math.min(232, x + (j % 2) * 14),
+                                  Math.min(262, y + Math.floor(j / 2) * 16),
+                                ];
+                              update({ points: next });
+                            }}
+                          >
+                            <option value="">Ubicar en la tote…</option>
+                            {zones.map((z, i) => (
+                              <option value={i}>{z}</option>
+                            ))}
+                          </select>
+                        </label>
+                      ) : (
+                        <span class="pin-optional">Toca + para añadir</span>
+                      )}
+                      <div class="quantity">
+                        <button
+                          type="button"
+                          aria-label={`Quitar ${p.name}`}
+                          disabled={!counts[p.id]}
+                          onClick={() =>
+                            update({
+                              counts: {
+                                ...counts,
+                                [p.id]: Math.max(0, (counts[p.id] || 0) - 1),
+                              },
+                            })
+                          }
+                        >
+                          −
+                        </button>
+                        <span aria-live="polite">{counts[p.id] || 0}</span>
+                        <button
+                          type="button"
+                          aria-label={`Añadir ${p.name}`}
+                          disabled={
+                            counts[p.id] >= 5 ||
+                            count >= personalizationLimits.maxPins ||
+                            (stock.rows?.find((s) => s.sku === p.id)
+                              ?.quantity !== undefined &&
+                              (counts[p.id] || 0) >=
+                                stock.rows!.find((s) => s.sku === p.id)!
+                                  .quantity)
+                          }
+                          onClick={() =>
+                            update({
+                              counts: {
+                                ...counts,
+                                [p.id]: (counts[p.id] || 0) + 1,
+                              },
+                            })
+                          }
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
               <div class="preset-quick-bar">
                 <div class="preset-quick-head">
-                  <strong>Armado rápido (Combo 3 pines = $17):</strong>
-                  {count > 0 && (
-                    <button
-                      type="button"
-                      class="stock-retry"
-                      onClick={() =>
-                        update({ counts: {}, points: {}, pinTexts: {} })
-                      }
-                    >
-                      Quitar todos los pines
-                    </button>
-                  )}
+                  <strong>
+                    O elige un Pack de 3 pines listo ($5 extra — Combo $17):
+                  </strong>
                 </div>
                 <div class="preset-grid">
                   {pinPresets.map((p) => (
@@ -560,142 +937,12 @@ export default function Customizer() {
                       }
                     >
                       <span aria-hidden="true">{p.symbol}</span>
-                      <strong>{p.name}</strong>
+                      <strong>Pack {p.name}</strong>
                       <small>{p.description}</small>
                     </button>
                   ))}
                 </div>
               </div>
-
-              <details
-                class="compact-accordion pins-accordion"
-                open={count > 0}
-              >
-                <summary>
-                  Elegir pines uno por uno ({count}{' '}
-                  {count === 1 ? 'elegido' : 'elegidos'})
-                </summary>
-                <div class="pin-options">
-                  {pines.map((p) => (
-                    <article
-                      key={p.id}
-                      class={`pin-option ${counts[p.id] ? 'selected' : ''}`}
-                    >
-                      <div class="pin-option-top">
-                        <span
-                          class={`pin-symbol ${p.symbol.length > 2 ? 'pin-word' : ''}`}
-                        >
-                          {p.symbol}
-                        </span>
-                        <div>
-                          <h3>{p.name}</h3>
-                          <p>{p.description}</p>
-                        </div>
-                        <span class="pin-price">
-                          {money(p.price)}
-                          {stock.rows?.find((s) => s.sku === p.id)?.quantity ===
-                            0 && <small class="pin-soldout">Agotado</small>}
-                        </span>
-                      </div>
-                      {p.customizable && (
-                        <label class="field pin-phrase-field">
-                          Frase del pin
-                          <input
-                            maxLength={personalizationLimits.pin}
-                            placeholder="Ej.: Full amor"
-                            value={design.pinTexts?.[p.id] || ''}
-                            onInput={(e) =>
-                              update({
-                                pinTexts: {
-                                  ...design.pinTexts,
-                                  [p.id]: e.currentTarget.value,
-                                },
-                              })
-                            }
-                            aria-describedby="pin-phrase-hint"
-                          />
-                          <small id="pin-phrase-hint">
-                            Máximo {personalizationLimits.pin} caracteres.
-                          </small>
-                        </label>
-                      )}
-                      <div class="pin-option-bottom">
-                        {!!counts[p.id] ? (
-                          <label class="pin-zone">
-                            <span class="sr-only">
-                              Colocar {p.name} en zona
-                            </span>
-                            <select
-                              aria-label={`Colocar ${p.name} en zona`}
-                              value=""
-                              onChange={(e) => {
-                                if (e.currentTarget.value === '') return;
-                                const [x, y] =
-                                    anchors[Number(e.currentTarget.value)],
-                                  next = { ...points };
-                                for (let j = 0; j < counts[p.id]; j++)
-                                  next[`${p.id}:${j}`] = [
-                                    Math.min(232, x + (j % 2) * 14),
-                                    Math.min(262, y + Math.floor(j / 2) * 16),
-                                  ];
-                                update({ points: next });
-                              }}
-                            >
-                              <option value="">Mover a zona…</option>
-                              {zones.map((z, i) => (
-                                <option value={i}>{z}</option>
-                              ))}
-                            </select>
-                          </label>
-                        ) : (
-                          <span class="pin-optional">Toca + para sumar</span>
-                        )}
-                        <div class="quantity">
-                          <button
-                            type="button"
-                            aria-label={`Quitar ${p.name}`}
-                            disabled={!counts[p.id]}
-                            onClick={() =>
-                              update({
-                                counts: {
-                                  ...counts,
-                                  [p.id]: Math.max(0, (counts[p.id] || 0) - 1),
-                                },
-                              })
-                            }
-                          >
-                            −
-                          </button>
-                          <span aria-live="polite">{counts[p.id] || 0}</span>
-                          <button
-                            type="button"
-                            aria-label={`Añadir ${p.name}`}
-                            disabled={
-                              counts[p.id] >= 5 ||
-                              count >= personalizationLimits.maxPins ||
-                              (stock.rows?.find((s) => s.sku === p.id)
-                                ?.quantity !== undefined &&
-                                (counts[p.id] || 0) >=
-                                  stock.rows!.find((s) => s.sku === p.id)!
-                                    .quantity)
-                            }
-                            onClick={() =>
-                              update({
-                                counts: {
-                                  ...counts,
-                                  [p.id]: (counts[p.id] || 0) + 1,
-                                },
-                              })
-                            }
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </details>
 
               <div class="progress">
                 <div class="combo-heading">
@@ -744,7 +991,9 @@ export default function Customizer() {
                 <button
                   type="button"
                   class="button full"
-                  disabled={checking || unavailable.length > 0}
+                  disabled={
+                    checking || uploadingImage || unavailable.length > 0
+                  }
                   onClick={() => void add(false)}
                 >
                   {checking
@@ -758,7 +1007,9 @@ export default function Customizer() {
                   <button
                     type="button"
                     class="button button-whatsapp full buy-now"
-                    disabled={checking || unavailable.length > 0}
+                    disabled={
+                      checking || uploadingImage || unavailable.length > 0
+                    }
                     onClick={() => void add(true)}
                   >
                     Comprar ahora (ir al carrito) <span>→</span>
@@ -777,8 +1028,8 @@ export default function Customizer() {
               )}
               <p class="checkout-hint">
                 <strong>¿Qué pasa al agregar?</strong> Tu diseño se guarda en el
-                carrito sin enviarse todavía. En el carrito ingresas tu nombre,
-                confirmas el pedido y lo envías por WhatsApp.
+                carrito sin enviarse todavía. En el carrito ingresas tu nombre y
+                WhatsApp, confirmas y envías tu pedido.
               </p>
             </section>
           </fieldset>
@@ -792,7 +1043,7 @@ export default function Customizer() {
           <p>
             Cárgalas en un clic para seguir editando.{' '}
             <a class="text-link" href="/favoritas">
-              Ver todas en Favoritas ↗
+              Ver todas en Guardados ↗
             </a>
           </p>
           <div class="inventory-grid">
@@ -800,6 +1051,11 @@ export default function Customizer() {
               <article class="inventory-card" key={idx}>
                 <h3>{totes.find((t) => t.id === f.tote)?.name}</h3>
                 {f.customText && <blockquote>«{f.customText}»</blockquote>}
+                {f.customImageId && (
+                  <p>
+                    <small>🖼 Imagen: {f.customImageId}</small>
+                  </p>
+                )}
                 <p>
                   Beige · {Object.values(f.counts).reduce((s, n) => s + n, 0)}{' '}
                   pines
@@ -810,6 +1066,10 @@ export default function Customizer() {
                     class="choice"
                     onClick={() => {
                       setDesign(f);
+                      if (f.customImageId && f.customText)
+                        setCustomMode('both');
+                      else if (f.customImageId) setCustomMode('image');
+                      else setCustomMode('phrase');
                       setShare('');
                       setError('');
                       setStatus('Diseño cargado en la vista previa.');

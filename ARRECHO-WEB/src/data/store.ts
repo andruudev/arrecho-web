@@ -5,6 +5,7 @@ export type Tote = {
   phrase: string;
   color: string;
   price: number;
+  compareAtPrice?: number;
   description: string;
   customizable?: boolean;
 };
@@ -13,8 +14,19 @@ export type Product = {
   name: string;
   symbol: string;
   price: number;
+  compareAtPrice?: number;
   description: string;
   customizable?: boolean;
+};
+export type ToteCombo = {
+  id: string;
+  name: string;
+  toteId: string;
+  presetId: string;
+  counts: Record<string, number>;
+  price: number;
+  compareAtPrice: number;
+  description: string;
 };
 export const totes: Tote[] = [
   {
@@ -23,7 +35,8 @@ export const totes: Tote[] = [
     phrase: '¡QUÉ\nBESTIA!',
     color: '#f45b32',
     price: 12,
-    description: 'Para los que no pasan desapercibidos.',
+    compareAtPrice: 16,
+    description: 'Llegas y se nota. Así de simple.',
   },
   {
     id: 'chulla-vida',
@@ -31,7 +44,8 @@ export const totes: Tote[] = [
     phrase: 'CHULLA\nVIDA',
     color: '#45754c',
     price: 12,
-    description: 'Una sola vida. Mil historias por cargar.',
+    compareAtPrice: 16,
+    description: 'Una sola vida. Mejor llenarla de planes.',
   },
   {
     id: 'de-ley',
@@ -39,7 +53,8 @@ export const totes: Tote[] = [
     phrase: 'DE\nLEY.',
     color: '#6755a0',
     price: 12,
-    description: 'Para salir con lo justo y volver con una buena historia.',
+    compareAtPrice: 16,
+    description: 'Sales ligero y vuelves con historia.',
   },
   {
     id: 'bacan',
@@ -47,7 +62,8 @@ export const totes: Tote[] = [
     phrase: 'QUÉ\nBACÁN',
     color: '#d27228',
     price: 12,
-    description: 'Ese plan improvisado que termina siendo el mejor.',
+    compareAtPrice: 16,
+    description: 'El plan improvisado que termina siendo el mejor.',
   },
   {
     id: 'achachay',
@@ -55,7 +71,8 @@ export const totes: Tote[] = [
     phrase: '¡ACHA\nCHAY!',
     color: '#537e92',
     price: 12,
-    description: 'Para las mañanas frías y los cafecitos que salvan.',
+    compareAtPrice: 16,
+    description: 'Para la mañana helada y el cafecito que salva.',
   },
   {
     id: 'arrarray',
@@ -63,7 +80,8 @@ export const totes: Tote[] = [
     phrase: '¡ARRA\nRRAY!',
     color: '#bd4434',
     price: 12,
-    description: 'Hay gente que lleva cosas. Tú llevas fuego.',
+    compareAtPrice: 16,
+    description: 'Hay quien carga cosas. Tú cargas energía.',
   },
   {
     id: 'de-una',
@@ -71,7 +89,8 @@ export const totes: Tote[] = [
     phrase: 'DE\nUNA.',
     color: '#346b57',
     price: 12,
-    description: '¿Nos vamos? Tú ya tienes la tote lista.',
+    compareAtPrice: 16,
+    description: '¿Nos vamos? Tú ya estás en la puerta.',
   },
   {
     id: 'full-pilas',
@@ -79,7 +98,8 @@ export const totes: Tote[] = [
     phrase: 'FULL\nPILAS',
     color: '#827333',
     price: 12,
-    description: 'De la U al camello y del camello al plan.',
+    compareAtPrice: 16,
+    description: 'De la U al camello, y del camello al plan.',
   },
   {
     id: 'ya-vuelvo',
@@ -87,7 +107,8 @@ export const totes: Tote[] = [
     phrase: 'YA\nVUELVO.',
     color: '#346b57',
     price: 12,
-    description: 'Saliste por un cafecito. Volviste con tremendo plan.',
+    compareAtPrice: 16,
+    description: 'Saliste por un café y volviste con historia.',
   },
   {
     id: 'de-aqui-soy',
@@ -95,7 +116,8 @@ export const totes: Tote[] = [
     phrase: 'DE AQUÍ\nSOY.',
     color: '#d27228',
     price: 12,
-    description: 'Un poquito de orgullo, un montón de historias por llevar.',
+    compareAtPrice: 16,
+    description: 'De aquí, y se nota. Para todo el día.',
   },
   {
     id: 'sin-apuro',
@@ -103,7 +125,8 @@ export const totes: Tote[] = [
     phrase: 'SIN\nAPURO.',
     color: '#537e92',
     price: 12,
-    description: 'Para caminar bonito, conversar largo y llegar con ganas.',
+    compareAtPrice: 16,
+    description: 'Para caminar tranquilo y conversar largo.',
   },
   {
     id: 'full-corazon',
@@ -111,16 +134,16 @@ export const totes: Tote[] = [
     phrase: 'FULL\nCORAZÓN.',
     color: '#bd4434',
     price: 12,
-    description: 'Llévala tú o regálasela a quien te alegra los días.',
+    compareAtPrice: 16,
+    description: 'Para ti, o para quien te alegra el día.',
   },
   {
     id: 'tu-frase',
-    name: 'Tu propia frase',
+    name: 'Tu diseño o frase',
     phrase: 'A TU\nMANERA',
     color: '#ef5933',
     price: 12,
-    description:
-      'Tu ocurrencia, tu frase de siempre o ese chiste que solo ustedes entienden.',
+    description: 'Tu imagen, tu frase, o las dos. Como la dirías tú.',
     customizable: true,
   },
 ];
@@ -130,42 +153,42 @@ export const pines: Product[] = [
     name: 'Sol de la mitad',
     symbol: '☀',
     price: 2,
-    description: 'Un poquito de sol ecuatorial.',
+    description: 'Un poco de sol de aquí, hecho con tapa recuperada.',
   },
   {
     id: 'flor',
     name: 'Flor del barrio',
     symbol: '✿',
     price: 2,
-    description: 'Cada tapa, una nueva forma de florecer.',
+    description: 'Una tapa que decidió florecer.',
   },
   {
     id: 'estrella',
     name: 'Buena estrella',
     symbol: '★',
     price: 2,
-    description: 'Un guiño de buena suerte para salir a comerte el mundo.',
+    description: 'Un guiño de suerte para comerte el día.',
   },
   {
     id: 'pin-bacan',
     name: 'Bacán',
     symbol: 'BACÁN',
     price: 2,
-    description: 'Pequeño, pero con tremenda buena vibra.',
+    description: 'Chiquito, y con buena vibra.',
   },
   {
     id: 'pin-de-ley',
     name: 'De ley',
     symbol: 'DE LEY',
     price: 2,
-    description: 'El que va contigo a todos los planes.',
+    description: 'El que se va contigo a todos los planes.',
   },
   {
     id: 'pin-nano',
     name: 'Ñaño / ñaña',
     symbol: 'ÑAÑO',
     price: 2,
-    description: 'Un detalle para esa persona que ya es familia.',
+    description: 'Para ese ñaño o esa ñaña que ya es familia.',
   },
   {
     id: 'tu-pin',
@@ -179,25 +202,94 @@ export const pines: Product[] = [
 export const extras: Product[] = [
   {
     id: 'pack',
-    name: 'Trío de pines',
+    name: 'Trío de pines reciclados',
     symbol: '✿ ☀ ★',
     price: 5,
-    description: 'Tres pines de tapas recuperadas para mezclar a tu manera.',
+    compareAtPrice: 6,
+    description:
+      'Pack de 3 pines (Sol, Flor y Estrella) hechos con tapas recuperadas.',
   },
   {
     id: 'sorpresa',
     name: 'Pack sorpresa del stand',
     symbol: '✦ ?',
     price: 5,
-    description: 'Tres pines sorpresa. Colores sujetos a disponibilidad.',
+    compareAtPrice: 6,
+    description:
+      'Tres pines reciclados sorpresa elegidos por el equipo según stock.',
   },
   {
     id: 'llavero',
     name: 'Llavero circular',
     symbol: '◎',
     price: 3,
-    description: 'Una tapa con una nueva misión: cuidar tus llaves.',
+    compareAtPrice: 4,
+    description: 'Una tapa plástica con nueva vida para cuidar tus llaves.',
   },
+];
+export const toteCombos: ToteCombo[] = [
+  {
+    id: 'combo-solcito',
+    name: 'Combo ¡Qué bestia! + 3 pines',
+    toteId: 'que-bestia',
+    presetId: 'solcito',
+    counts: { sol: 1, flor: 1, estrella: 1 },
+    price: 17,
+    compareAtPrice: 22,
+    description:
+      'Tote beige ¡Qué bestia! + pines Sol, Flor y Estrella listos para lucir.',
+  },
+  {
+    id: 'combo-de-ley',
+    name: 'Combo De ley + 3 pines',
+    toteId: 'de-ley',
+    presetId: 'de-ley',
+    counts: { 'pin-de-ley': 1, 'pin-bacan': 1, sol: 1 },
+    price: 17,
+    compareAtPrice: 22,
+    description:
+      'Tote beige De ley + pines De ley, Bacán y Sol con descuento de combo.',
+  },
+  {
+    id: 'combo-full-pilas',
+    name: 'Combo Full pilas + 3 pines',
+    toteId: 'full-pilas',
+    presetId: 'full-fiesta',
+    counts: { estrella: 1, 'pin-bacan': 1, flor: 1 },
+    price: 17,
+    compareAtPrice: 22,
+    description:
+      'Tote beige Full pilas + pines Estrella, Bacán y Flor listos para la U.',
+  },
+];
+export const teamMembers = [
+  {
+    name: 'Giuliana Guamán',
+    initials: 'GG',
+    role: 'Cofundadora · Estrategia y Marca',
+    bio: 'Cuida que cada frase suene a nosotros, no a un texto traducido.',
+    tone: '#F97A01',
+  },
+  {
+    name: 'Kristel Portilla',
+    initials: 'KP',
+    role: 'Cofundadora · Diseño y Circularidad',
+    bio: 'Vuelve pines las tapas recuperadas y le pone cara a la colección.',
+    tone: '#499B15',
+  },
+  {
+    name: 'Jeyson Mueses',
+    initials: 'JM',
+    role: 'Cofundador · Producto y Experiencia',
+    bio: 'Hace que pedir sea fácil: del diseño al WhatsApp, sin enredo.',
+    tone: '#FDD269',
+  },
+];
+export const paymentMethods = [
+  'Tarjeta de crédito / débito',
+  'DeUna',
+  'Transferencia bancaria',
+  'Efectivo',
 ];
 export const impactMetrics = [
   { value: '240', label: 'tapas con nueva vida' },

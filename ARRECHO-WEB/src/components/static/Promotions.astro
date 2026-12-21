@@ -1,77 +1,81 @@
 ---
-import { storeConfig, totes, pines } from '../../data/store';
+import { storeConfig } from '../../data/store';
 const promo = storeConfig.promotions;
-const regular = totes[0].price + storeConfig.comboPins * pines[0].price;
-const combo = regular - storeConfig.comboDiscount;
 ---
 
 <section class="section wrap promotions-section" id="promos">
   <div class="section-heading">
     <div>
-      <p class="eyebrow">EL ANTOJO TAMBIÉN TIENE SUS VENTAJAS</p>
+      <p class="eyebrow">SE ARMA MEJOR JUNTA</p>
       <h2>
-        Buen gusto.
+        Tote y pines,
         <br />
-        <em>Mejor mezcla.</em>
+        <em>en el mismo plan.</em>
       </h2>
     </div>
     <p>
-      Más personalidad en tu bolsa.
-      <br />
-      Un poquito menos en la cuenta.
+      Suma pines a la tote y el combo entra solo, sin código. Si el pedido ya va
+      en serio, en el carrito está {promo.coupon.code}: ahí ves si te aplica.
     </p>
     <a class="text-link" href="/catalogo">
-      Buscar mi próxima tote ↗
+      Ver la colección ↗
     </a>
   </div>
   <div class="promo-grid">
     <article class="promo-card promo-combo" data-reveal>
       <div class="promo-card-top">
-        <span>COMBO TOTE + PINES</span>
+        <span>EL COMBO · ENTRA SOLO</span>
         <span aria-hidden="true">✳</span>
       </div>
       <h3>
-        1 tote + 3 pines
+        Una tote y sus pines,
         <br />
-        <em>por ${combo}</em>
+        <em>juntos salen mejor.</em>
       </h3>
-      <div class="promo-price">
-        <strong>${combo}</strong>
+      <div class="promo-feature promo-feature-combo">
+        <strong>${storeConfig.comboDiscount}</strong>
         <span>
-          en vez de ${regular} por separado (ahorras $
-          {storeConfig.comboDiscount})
+          DE AHORRO
+          <br />
+          POR TOTE
+          <br />
+          DESDE {storeConfig.comboPins} PINES
         </span>
       </div>
       <p>
-        El descuento se aplica solo al elegir {storeConfig.comboPins} pines o
-        más en el personalizador, sin códigos.
+        Se activa en el personalizador cuando ya llevas {storeConfig.comboPins}{' '}
+        pines o más. Tú eliges la frase y los pines.
       </p>
       <a class="button" href="/armar-tote?preset=solcito">
-        Armar combo de ${combo} <span>↗</span>
+        Armar con pines <span>↗</span>
       </a>
     </article>
     {promo.coupon.enabled && (
       <article class="promo-card promo-coupon" data-reveal>
         <div class="promo-card-top">
-          <span>CUPÓN DE DESCUENTO</span>
-          <span aria-hidden="true">↗</span>
+          <span>UN EMPUJONCITO EN EL CARRITO</span>
+          <span aria-hidden="true">✳</span>
         </div>
         <h3>
-          {promo.coupon.percent}% menos con
+          El carrito,
           <br />
-          <em>{promo.coupon.code}</em>
+          <em>con yapa.</em>
         </h3>
-        <p>
-          Aplícalo en tu carrito desde ${promo.coupon.minSubtotal} en productos
-          (después del combo), hasta ${promo.coupon.maxDiscount} de ahorro.
-        </p>
-        <div class="coupon-ticket">
-          <span>CÓDIGO EN EL CARRITO</span>
-          <strong>{promo.coupon.code}</strong>
-          <span>Se aplica con 1 clic en el carrito</span>
+        <div class="promo-feature promo-feature-coupon">
+          <strong>
+            {promo.coupon.percent}
+            <small>%</small>
+          </strong>
+          <div class="promo-code-block">
+            <span>CÓDIGO DE DESCUENTO</span>
+            <b>{promo.coupon.code}</b>
+          </div>
         </div>
-        <a class="text-link" href="/carrito">
-          Ir a mi carrito ↗
+        <p>
+          {`Desde $${promo.coupon.minSubtotal} en productos · hasta $${promo.coupon.maxDiscount} de ahorro. No aplica al envío.`}
+        </p>
+        <a class="button promo-coupon-cta" href="/carrito">
+          Usar {promo.coupon.code} en el carrito <span>↗</span>
         </a>
       </article>
     )}
@@ -84,15 +88,11 @@ const combo = regular - storeConfig.comboDiscount;
         <h3>
           Una para ti.
           <br />
-          Otra para <em>tu persona.</em>
+          Otra para <em>tu pana.</em>
         </h3>
-        <div class="promo-price">
-          <strong>−${promo.duo.discount}</strong>
-          <span>por cada {promo.duo.totesPerGroup} totes en tu bolsa</span>
-        </div>
         <p>
-          El descuento se aplica automáticamente. Si usas un código, elegimos el
-          ahorro más alto para ti.
+          Si llevas totes de a {promo.duo.totesPerGroup}, el descuento entra
+          solo. Si además hay un código, se queda el ahorro que más te conviene.
         </p>
         <a class="text-link" href="/catalogo">
           Armar el plan de dos ↗
@@ -101,11 +101,11 @@ const combo = regular - storeConfig.comboDiscount;
     )}
   </div>
   <p class="promo-terms">
-    Precios en USD. Promociones sujetas a stock. El combo se acumula con la
-    mejor promoción adicional.{' '}
+    Los precios están en el catálogo y en el carrito, en dólares. Las promos
+    dependen del stock. El combo se junta con la mejor promo adicional.{' '}
     {promo.duo.enabled &&
       promo.coupon.enabled &&
       'El código y el dúo no se suman entre sí. '}
-    El descuento no incluye envío. Puedes revisar todo antes de reservar.
+    El descuento no incluye el envío. Revisas todo antes de reservar.
   </p>
 </section>

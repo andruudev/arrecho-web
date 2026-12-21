@@ -8,23 +8,17 @@ export function createMemoryDatabase() {
     orders: new Map(),
     sessions: new Map(),
     rate_limits: new Map(),
+    custom_images: new Map(),
+    app_meta: new Map(),
   };
 
   function cloneState() {
-    return {
-      inventory: new Map(
-        [...tables.inventory.entries()].map(([k, v]) => [k, { ...v }]),
-      ),
-      orders: new Map(
-        [...tables.orders.entries()].map(([k, v]) => [k, { ...v }]),
-      ),
-      sessions: new Map(
-        [...tables.sessions.entries()].map(([k, v]) => [k, { ...v }]),
-      ),
-      rate_limits: new Map(
-        [...tables.rate_limits.entries()].map(([k, v]) => [k, { ...v }]),
-      ),
-    };
+    return Object.fromEntries(
+      Object.entries(tables).map(([k, map]) => [
+        k,
+        new Map([...map.entries()].map(([ek, ev]) => [ek, { ...ev }])),
+      ]),
+    );
   }
 
   function restoreState(snapshot) {
@@ -53,6 +47,14 @@ export function createMemoryDatabase() {
       throw Error('Unsupported memory query: ' + sql);
     },
     async get(sql, ...args) {
+      if (sql.startsWith('SELECT value FROM app_meta WHERE key=')) {
+        const row = tables.app_meta.get(args[0]);
+        return row ? { value: row.value } : undefined;
+      }
+      if (sql.startsWith('SELECT mime,data FROM custom_images WHERE id=')) {
+        const row = tables.custom_images.get(args[0]);
+        return row ? { mime: row.mime, data: row.data } : undefined;
+      }
       if (sql.startsWith('SELECT token FROM sessions')) {
         const [token, now] = args;
         const row = tables.sessions.get(token);
@@ -86,11 +88,52 @@ export function createMemoryDatabase() {
       throw Error('Unsupported memory get: ' + sql);
     },
     async run(sql, ...args) {
-      if (sql.startsWith('INSERT INTO inventory')) {
-        const [sku, name] = args;
-        if (tables.inventory.has(sku)) return { changes: 0 };
-        tables.inventory.set(sku, { sku, name, quantity: 0 });
+      if (sql.startsWith('INSERT INTO app_meta')) {
+        const [key, value] = args;
+        if (!tables.app_meta.has(key)) {
+          tables.app_meta.set(key, { key, value });
+          return { changes: 1 };
+        }
+        return { changes: 0 };
+      }
+      if (sql.startsWith('INSERT INTO custom_images')) {
+        const [id, created, mime, data] = args;
+        tables.custom_images.set(id, { id, created, mime, data });
         return { changes: 1 };
+      }
+      if (sql.startsWith('INSERT INTO inventory')) {
+        const [sku, name, qty] = args;
+        if (tables.inventory.has(sku)) return { changes: 0 };
+        tables.inventory.set(sku, {
+          sku,
+          name,
+          quantity: typeof qty === 'number' ? qty : 0,
+        });
+        return { changes: 1 };
+      }
+      if (sql.startsWith('UPDATE inventory SET quantity=? WHERE quantity=0')) {
+        const [qty] = args;
+        let changes = 0;
+        for (const row of tables.inventory.values()) {
+          if (row.quantity === 0) {
+            row.quantity = qty;
+            changes++;
+          }
+        }
+        return { changes };
+      }
+      if (
+        sql.startsWith('UPDATE inventory SET quantity=GREATEST(quantity,?)')
+      ) {
+        const [min] = args;
+        let changes = 0;
+        for (const row of tables.inventory.values()) {
+          if (row.quantity < min) {
+            row.quantity = min;
+            changes++;
+          }
+        }
+        return { changes };
       }
       if (sql.startsWith('UPDATE inventory SET quantity=MAX(quantity,50)')) {
         const [sku] = args;

@@ -4,10 +4,8 @@
   function start() {
     stop?.();
     stop = undefined;
-    if (
-      !['/', '/catalogo'].includes(location.pathname.replace(/\/$/, '') || '/')
-    )
-      return;
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    if (path === '/equipo') return;
     const root = document.querySelector<HTMLElement>('main');
     stop = root ? installPageMotion(root) : undefined;
   }

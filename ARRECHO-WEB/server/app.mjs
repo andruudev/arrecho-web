@@ -4,11 +4,16 @@ export { fail, json } from './http.mjs';
 import { createAccess } from './access.mjs';
 import { formatOrderMessage } from '../src/data/order-message.mjs';
 import {
+  isValidImageId,
+  personalizationLimits,
+} from '../src/data/personalization.mjs';
+import {
   requirements,
   hydrateItems,
   quoteOrder,
   nextStatuses,
 } from './domain.mjs';
+
 const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const record = (row) => ({
   id: row.id,
@@ -17,12 +22,16 @@ const record = (row) => ({
   paid: Boolean(row.paid),
   ...JSON.parse(row.data),
 });
+const DATA_URL_RE =
+  /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/;
+
 export async function createHandler({
   db,
   catalog,
   password,
   origin = process.env.PUBLIC_ORIGIN,
   production = process.env.NODE_ENV === 'production',
+  initialStock = 30,
 }) {
   if (!password || password.length < 12)
     throw Object.assign(
@@ -35,7 +44,9 @@ export async function createHandler({
     await tx.exec(`CREATE TABLE IF NOT EXISTS inventory(sku TEXT PRIMARY KEY,name TEXT NOT NULL,quantity INTEGER NOT NULL CHECK(quantity>=0));
  CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,idempotency TEXT UNIQUE NOT NULL,created TEXT NOT NULL,status TEXT NOT NULL,paid INTEGER NOT NULL DEFAULT 0,data TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,expires BIGINT NOT NULL);
- CREATE TABLE IF NOT EXISTS rate_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,expires BIGINT NOT NULL);`);
+ CREATE TABLE IF NOT EXISTS rate_limits(key TEXT PRIMARY KEY,count INTEGER NOT NULL,expires BIGINT NOT NULL);
+ CREATE TABLE IF NOT EXISTS custom_images(id TEXT PRIMARY KEY,created TEXT NOT NULL,mime TEXT NOT NULL,data TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS app_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);`);
     // Supabase exposes public-schema tables through its Data API.
     // No browser policies: only the owning backend role may access these tables.
     await tx.exec(`
@@ -43,20 +54,41 @@ export async function createHandler({
  ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
  ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
  ALTER TABLE rate_limits ENABLE ROW LEVEL SECURITY;
+ ALTER TABLE custom_images ENABLE ROW LEVEL SECURITY;
+ ALTER TABLE app_meta ENABLE ROW LEVEL SECURITY;
  `);
     for (const t of catalog.totes)
       for (const v of catalog.variants)
         await tx.run(
-          'INSERT INTO inventory VALUES(?,?,0) ON CONFLICT(sku) DO NOTHING',
+          'INSERT INTO inventory VALUES(?,?,?) ON CONFLICT(sku) DO NOTHING',
           `${t.id}:${v}`,
           `${t.name} · ${v}`,
+          initialStock,
         );
     for (const p of [...catalog.pines, ...catalog.extras])
       await tx.run(
-        'INSERT INTO inventory VALUES(?,?,0) ON CONFLICT(sku) DO NOTHING',
+        'INSERT INTO inventory VALUES(?,?,?) ON CONFLICT(sku) DO NOTHING',
         p.id,
         p.name,
+        initialStock,
       );
+    if (initialStock > 0) {
+      const seeded = await tx.get(
+        'SELECT value FROM app_meta WHERE key=?',
+        'initial_stock_v1',
+      );
+      if (!seeded) {
+        await tx.run(
+          'UPDATE inventory SET quantity=? WHERE quantity=0',
+          initialStock,
+        );
+        await tx.run(
+          'INSERT INTO app_meta VALUES(?,?) ON CONFLICT(key) DO NOTHING',
+          'initial_stock_v1',
+          new Date().toISOString(),
+        );
+      }
+    }
   });
   let allowedOrigin;
   try {
@@ -95,6 +127,45 @@ export async function createHandler({
             'SELECT sku,quantity FROM inventory ORDER BY sku',
           ),
         });
+      if (path.startsWith('/api/images/') && method === 'GET') {
+        const id = path.slice('/api/images/'.length);
+        if (!isValidImageId(id)) fail('Imagen no encontrada.', 404);
+        const row = await db.get(
+          'SELECT mime,data FROM custom_images WHERE id=?',
+          id,
+        );
+        if (!row) fail('Imagen no encontrada.', 404);
+        const buf = Buffer.from(row.data, 'base64');
+        res.writeHead(200, {
+          'Content-Type': row.mime,
+          'Content-Length': String(buf.length),
+          'Cache-Control': 'public, max-age=31536000, immutable',
+          'X-Content-Type-Options': 'nosniff',
+        });
+        res.end(buf);
+        return;
+      }
+      if (path === '/api/images' && method === 'POST') {
+        await limited(req, 'images', 40, 60 * 60 * 1000);
+        const raw = await body(req);
+        if (
+          typeof raw.dataUrl !== 'string' ||
+          raw.dataUrl.length > personalizationLimits.maxImageDataUrl
+        )
+          fail('La imagen supera el tamaño permitido (máximo ~250 KB).');
+        const match = DATA_URL_RE.exec(raw.dataUrl);
+        if (!match) fail('Formato inválido. Usa una imagen PNG, JPG o WebP.');
+        const [, mime, base64] = match;
+        const id = 'IMG-' + randomBytes(10).toString('hex').toUpperCase();
+        await db.run(
+          'INSERT INTO custom_images VALUES(?,?,?,?)',
+          id,
+          new Date().toISOString(),
+          mime,
+          base64,
+        );
+        return json(res, 200, { id });
+      }
       if (path === '/api/session' && method === 'GET')
         return json(res, 200, {
           authenticated: Boolean(await authenticated(req)),
@@ -169,15 +240,14 @@ export async function createHandler({
               reference: clean(c.reference, 300),
             };
           if (!customer.name) fail('Escribe tu nombre.');
+          if (!/^[+\d\s()-]{7,20}$/.test(customer.phone))
+            fail('Escribe un número de WhatsApp válido.');
           if (
             raw.delivery === 'home' &&
-            (!/^[+\d\s()-]{7,20}$/.test(customer.phone) ||
-              !customer.address ||
-              !customer.reference)
+            (!customer.address || !customer.reference)
           )
-            fail('Completa los datos de entrega.');
+            fail('Completa la dirección y referencia para el envío.');
           if (raw.delivery === 'stand') {
-            customer.phone = '';
             customer.address = '';
             customer.reference = '';
           }
@@ -210,7 +280,7 @@ export async function createHandler({
                 sku,
               );
               fail(
-                `No hay suficiente stock de ${stock?.name || sku}. Ajusta tu bolsa o consulta por WhatsApp.`,
+                `No hay suficiente stock de ${stock?.name || sku}. Ajusta tu carrito o consulta por WhatsApp.`,
                 409,
               );
             }
@@ -260,6 +330,16 @@ export async function createHandler({
             ).map(record),
             inventory: await db.all('SELECT * FROM inventory ORDER BY name'),
           });
+        if (path === '/api/admin/restock' && method === 'POST') {
+          const raw = await body(req);
+          const min = Number.isInteger(raw.minimum) ? raw.minimum : 30;
+          if (min < 1 || min > 1000) fail('Cantidad inválida.');
+          await db.run(
+            'UPDATE inventory SET quantity=GREATEST(quantity,?)',
+            min,
+          );
+          return json(res, 200, { ok: true });
+        }
         if (path === '/api/admin/stock' && method === 'PATCH') {
           const raw = await body(req);
           if (

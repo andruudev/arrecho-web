@@ -10,23 +10,41 @@ const comboPrice =
 
 <BaseLayout
   title="Personaliza tu tote"
-  description="Elige una expresión ecuatoriana o escribe tu propia frase en tela beige ($12), agrega pines reciclados ($2) y arma tu pedido."
+  description="Elige una frase ecuatoriana, sube tu imagen o escribe la tuya. Suma pines de tapas recuperadas y arma el pedido."
 >
   <div class="wrap builder-page">
     <div class="page-head builder-head">
-      <div>
-        <p class="eyebrow">PERSONALIZADOR · 3 PASOS RÁPIDOS</p>
+      <div data-reveal>
+        <p class="eyebrow">
+          <span class="builder-orbit" aria-hidden="true">
+            ✳
+          </span>{' '}
+          ESTUDIO ARRECHO · PIEZA 01
+        </p>
         <h1>
-          Personaliza
+          Tu tote.
           <br />
-          <em>tu tote beige.</em>
+          <em>Tu manifiesto.</em>
         </h1>
       </div>
-      <div class="builder-intro">
+      <div class="builder-intro" data-reveal>
         <p>
-          1) Elige o escribe tu frase · 2) Suma pines reciclados (opcional) · 3)
-          Agrega al carrito para confirmar tu pedido.
+          Una frase que te representa. Un diseño hecho por ti. Una tote que sale
+          contigo. Elige por dónde empieza la historia.
         </p>
+        <div class="builder-steps" aria-label="Pasos para armar tu tote">
+          <span class="current">
+            <b>01</b> Diseña
+          </span>
+          <i></i>
+          <span>
+            <b>02</b> Combina
+          </span>
+          <i></i>
+          <span>
+            <b>03</b> De una
+          </span>
+        </div>
         <span class="bundle-pill">
           Combo: Tote + {storeConfig.comboPins} pines = ${comboPrice}{' '}
           <span aria-hidden="true">✳</span>

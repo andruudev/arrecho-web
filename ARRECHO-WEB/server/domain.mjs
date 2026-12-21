@@ -3,6 +3,8 @@ export { quoteOrder };
 import {
   normalizePhrase,
   phraseError,
+  customToteError,
+  isValidImageId,
   personalizationLimits,
 } from '../src/data/personalization.mjs';
 export function requirements(items) {
@@ -37,11 +39,17 @@ export function hydrateItems(raw, catalog) {
         throw Error('Tote o tela inválida.');
       if (!Array.isArray(item.pins) || item.pins.length > catalog.pines.length)
         throw Error('Pines inválidos.');
-      let customText;
+      let customText, customImageId;
       if (tote.customizable) {
-        const error = phraseError(item.customText);
+        const error = customToteError({
+          customText: item.customText,
+          customImageId: item.customImageId,
+        });
         if (error) throw Error('Para tu tote: ' + error);
-        customText = normalizePhrase(item.customText);
+        const normalized = normalizePhrase(item.customText);
+        if (normalized) customText = normalized;
+        if (isValidImageId(item.customImageId))
+          customImageId = item.customImageId;
       }
       const seen = new Set();
       const pins = item.pins.map((p) => {
@@ -80,6 +88,7 @@ export function hydrateItems(raw, catalog) {
         throw Error('Puedes elegir hasta 12 pines por tote.');
       return {
         ...(customText ? { customText } : {}),
+        ...(customImageId ? { customImageId } : {}),
         key: String(item.key).slice(0, 2000),
         toteId: tote.id,
         variant: item.variant,

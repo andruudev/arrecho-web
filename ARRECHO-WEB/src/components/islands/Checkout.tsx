@@ -24,7 +24,7 @@ import {
   type OrderRecord,
 } from '../../lib/checkout';
 import { normalizeCoupon } from '../../data/promotions.mjs';
-import { storeConfig, extras } from '../../data/store';
+import { storeConfig, extras, paymentMethods } from '../../data/store';
 import { api } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
 import { isWhatsAppConfigured } from '../../lib/whatsapp';
@@ -51,6 +51,8 @@ export default function Checkout() {
     address: '',
     reference: '',
   });
+  const [acceptedTerms, setAcceptedTerms] = useState(true);
+  const [showTermsModal, setShowTermsModal] = useState(false);
   const [code, setCode] = useState(''),
     [error, setError] = useState(''),
     [showErrorPopup, setShowErrorPopup] = useState(false),
@@ -76,13 +78,16 @@ export default function Checkout() {
   }, []);
 
   useEffect(() => {
-    if (!showErrorPopup) return;
+    if (!showErrorPopup && !showTermsModal) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowErrorPopup(false);
+      if (e.key === 'Escape') {
+        setShowErrorPopup(false);
+        setShowTermsModal(false);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showErrorPopup]);
+  }, [showErrorPopup, showTermsModal]);
 
   const pricing = quote(items, delivery, code);
   const campaign = storeConfig.promotions;
@@ -149,6 +154,12 @@ export default function Checkout() {
     const validation = validateCustomer(customer, delivery);
     if (validation) {
       showErr(validation);
+      return;
+    }
+    if (!acceptedTerms) {
+      showErr(
+        'Acepta los términos de uso y protección de datos para confirmar tu pedido.',
+      );
       return;
     }
     setError('');
@@ -270,9 +281,9 @@ export default function Checkout() {
     const missing =
       !!error &&
       ((key === 'name' && !customer.name.trim()) ||
+        (key === 'phone' && !/^[+\d\s()-]{7,20}$/.test(customer.phone)) ||
         (delivery === 'home' &&
-          ((key === 'phone' && !/^[+\d\s()-]{7,20}$/.test(customer.phone)) ||
-            (key === 'address' && !customer.address.trim()) ||
+          ((key === 'address' && !customer.address.trim()) ||
             (key === 'reference' && !customer.reference.trim()))));
     return (
       <label class={`field ${missing ? 'field-invalid' : ''}`}>
@@ -310,7 +321,7 @@ export default function Checkout() {
           <h2>Mis pedidos realizados ({history.length})</h2>
           <p class="checkout-hint">
             Aquí quedan guardados tus pedidos anteriores para que nunca pierdas
-            tu código ni olvides qué compraste, incluso si haces otro pedido.
+            tu código ni olvides qué compraste, incluso si sigues comprando.
           </p>
         </div>
         <button
@@ -356,6 +367,9 @@ export default function Checkout() {
                     {item.quantity} × {item.name}
                   </b>
                   {item.customText && <span> «{item.customText}»</span>}
+                  {item.customImageId && (
+                    <span> · 🖼 Diseño {item.customImageId}</span>
+                  )}
                   {!!item.pins?.length && (
                     <span>
                       {' '}
@@ -429,14 +443,14 @@ export default function Checkout() {
           </h2>
           <p>
             Elige una tote beige ($12), agrega pines reciclados ($2) o explora
-            todo el catálogo.
+            los combos del catálogo.
           </p>
           <div class="actions">
             <a class="button" href="/armar-tote">
               Personalizar mi tote <span>↗</span>
             </a>
             <a class="choice" href="/catalogo">
-              Ver catálogo completo
+              Ver catálogo y combos
             </a>
           </div>
         </div>
@@ -451,10 +465,10 @@ export default function Checkout() {
           <b>01</b> Revisa tu carrito
         </span>
         <span class="current">
-          <b>02</b> Elige entrega y datos
+          <b>02</b> Tus datos y entrega
         </span>
         <span>
-          <b>03</b> Envía por WhatsApp
+          <b>03</b> WhatsApp y pago
         </span>
       </div>
       <div class="checkout checkout-v2">
@@ -534,25 +548,12 @@ export default function Checkout() {
             >
               <fieldset disabled={busy} class="checkout-fields">
                 {campaign.coupon.enabled && (
-                  <details
-                    class="compact-accordion coupon-accordion"
-                    open={
-                      !!code ||
-                      pricing.qualifyingSubtotal >= campaign.coupon.minSubtotal
-                    }
-                  >
-                    <summary>
-                      {code
-                        ? `Cupón ${code} activo`
-                        : `¿Tienes cupón? (${campaign.coupon.code} = ${campaign.coupon.percent}% OFF)`}
-                    </summary>
-                    <CouponField
-                      items={items}
-                      delivery={delivery}
-                      code={code}
-                      onChange={changeCoupon}
-                    />
-                  </details>
+                  <CouponField
+                    items={items}
+                    delivery={delivery}
+                    code={code}
+                    onChange={changeCoupon}
+                  />
                 )}
                 <div class="delivery-heading">
                   <span>02</span>
@@ -560,7 +561,7 @@ export default function Checkout() {
                 </div>
                 <div class="delivery-options">
                   {[
-                    ['stand', 'Retiro en stand', 'Gratis · sin envío'],
+                    ['stand', 'Retiro en stand', 'Gratis · sin costo de envío'],
                     [
                       'home',
                       'Envío a domicilio',
@@ -592,7 +593,8 @@ export default function Checkout() {
                 </div>
                 {delivery === 'stand' ? (
                   <p class="checkout-hint">
-                    {storeConfig.stand}. Confirmas hora exacta por WhatsApp.
+                    {storeConfig.stand}. Te escribiremos por WhatsApp para
+                    confirmar el horario y tener listo tu pedido.
                   </p>
                 ) : (
                   <p class="checkout-hint">
@@ -608,9 +610,14 @@ export default function Checkout() {
                   'text',
                   'Ej.: Camila Pérez',
                 )}
+                {field(
+                  'phone',
+                  'Tu número de WhatsApp *',
+                  'tel',
+                  'Ej.: 0991234567',
+                )}
                 {delivery === 'home' && (
                   <>
-                    {field('phone', 'Tu WhatsApp *', 'tel', 'Ej.: 0991234567')}
                     {field(
                       'address',
                       'Sector y dirección *',
@@ -625,6 +632,44 @@ export default function Checkout() {
                     )}
                   </>
                 )}
+
+                <div class="data-privacy-box">
+                  <p class="privacy-badge">
+                    🔒 <strong>Tus datos están 100% seguros:</strong> solo
+                    usamos tu nombre y WhatsApp para coordinar tu pedido. Nunca
+                    los vendemos ni compartimos.
+                  </p>
+                  <label class="terms-check">
+                    <input
+                      type="checkbox"
+                      checked={acceptedTerms}
+                      onChange={(e) => {
+                        setAcceptedTerms(e.currentTarget.checked);
+                        setError('');
+                      }}
+                    />
+                    <span>
+                      Acepto los{' '}
+                      <button
+                        type="button"
+                        class="stock-retry"
+                        onClick={() => setShowTermsModal(true)}
+                      >
+                        términos y privacidad de datos
+                      </button>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="payment-methods-box">
+                  <small>MÉTODOS DE PAGO ACEPTADOS</small>
+                  <ul>
+                    {paymentMethods.map((method) => (
+                      <li key={method}>{method}</li>
+                    ))}
+                  </ul>
+                </div>
+
                 <div class="totals">
                   <div>
                     <span>Productos</span>
@@ -681,8 +726,9 @@ export default function Checkout() {
                   <strong>¿Qué pasa cuando confirmas?</strong>
                   <p>
                     1) Guardamos tu pedido en nuestro sistema y apartamos tus
-                    unidades. 2) En la siguiente pantalla verás tu código y el
-                    botón para enviárnoslo por WhatsApp.
+                    unidades. 2) Se abre tu comprobante para enviarlo por
+                    WhatsApp y elegir cómo pagar (tarjeta, DeUna, transferencia
+                    o efectivo).
                   </p>
                 </div>
               </fieldset>
@@ -743,6 +789,49 @@ export default function Checkout() {
                   Consultar carrito por WhatsApp ↗
                 </a>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showTermsModal && (
+        <div
+          class="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="terms-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowTermsModal(false);
+          }}
+        >
+          <div class="modal-card">
+            <span class="modal-badge success-badge" aria-hidden="true">
+              🔒
+            </span>
+            <h2 id="terms-modal-title">Términos y protección de datos</h2>
+            <p class="modal-note">
+              En <strong>Arrecho</strong> cuidamos tu privacidad. Tu nombre,
+              número de WhatsApp, dirección y diseños personalizados se utilizan{' '}
+              <strong>únicamente</strong> para preparar, reservar y coordinar la
+              entrega y pago de tu pedido.
+            </p>
+            <p class="modal-note">
+              Tus datos están <strong>100% seguros</strong>: no vendemos,
+              cedemos ni enviamos spam publicitario con tu información. Si
+              subiste una imagen personalizada, solo nuestro equipo la usa para
+              estampar tu tote.
+            </p>
+            <div class="modal-actions">
+              <button
+                type="button"
+                class="button full"
+                onClick={() => {
+                  setAcceptedTerms(true);
+                  setShowTermsModal(false);
+                }}
+              >
+                Aceptar y continuar
+              </button>
             </div>
           </div>
         </div>

@@ -2,6 +2,8 @@ import { totes, pines, extras } from '../data/store';
 import {
   normalizePhrase,
   phraseError,
+  customToteError,
+  isValidImageId,
   personalizationLimits,
 } from '../data/personalization.mjs';
 import { isCartItem, readCart, writeCart, type CartItem } from './cart';
@@ -32,15 +34,22 @@ export function itemFromDesign(value: Design): CartItem {
       ...(p.customizable ? { text: normalizePhrase(d.pinTexts?.[p.id]) } : {}),
     }));
   const tote = totes.find((t) => t.id === d.tote)!,
-    text = tote.customizable ? normalizePhrase(d.customText) : undefined;
+    text = tote.customizable
+      ? normalizePhrase(d.customText) || undefined
+      : undefined,
+    imageId =
+      tote.customizable && isValidImageId(d.customImageId)
+        ? d.customImageId
+        : undefined;
   return {
-    key: JSON.stringify([d.tote, d.variant, text, pins]),
+    key: JSON.stringify([d.tote, d.variant, text, imageId, pins]),
     name: `Tote ${tote.name}`,
     price: tote.price + pins.reduce((s, p) => s + p.price * p.quantity, 0),
     quantity: 1,
     toteId: d.tote,
     variant: d.variant,
     ...(text ? { customText: text } : {}),
+    ...(imageId ? { customImageId: imageId } : {}),
     pins,
     design: d,
   };
@@ -63,8 +72,14 @@ export function repriceItem(value: unknown): CartItem {
   const tote = totes.find((t) => t.id === value.toteId);
   if (!tote || value.variant !== 'Crudo natural')
     throw Error('Esta tote necesita revisión en el personalizador.');
-  if (tote.customizable && phraseError(value.customText))
-    throw Error('Revisa la frase de tu tote.');
+  if (
+    tote.customizable &&
+    customToteError({
+      customText: value.customText,
+      customImageId: value.customImageId,
+    })
+  )
+    throw Error('Revisa la frase o diseño de tu tote.');
   const seen = new Set<string>();
   const pins = (value.pins || []).map((p) => {
     const pin = pines.find((i) => i.id === p.id);
@@ -85,10 +100,14 @@ export function repriceItem(value: unknown): CartItem {
   if (pins.reduce((n, p) => n + p.quantity, 0) > personalizationLimits.maxPins)
     throw Error('Esta mezcla tiene demasiados pines.');
   const text = tote.customizable
-    ? normalizePhrase(value.customText)
+    ? normalizePhrase(value.customText) || undefined
     : undefined;
+  const imageId =
+    tote.customizable && isValidImageId(value.customImageId)
+      ? value.customImageId
+      : undefined;
   const result: CartItem = {
-    key: JSON.stringify([tote.id, value.variant, text, pins]),
+    key: JSON.stringify([tote.id, value.variant, text, imageId, pins]),
     name: `Tote ${tote.name}`,
     toteId: tote.id,
     variant: value.variant,
@@ -96,6 +115,7 @@ export function repriceItem(value: unknown): CartItem {
     price: tote.price + pins.reduce((s, p) => s + p.price * p.quantity, 0),
     pins,
     ...(text ? { customText: text } : {}),
+    ...(imageId ? { customImageId: imageId } : {}),
   };
   if (value.design) {
     const d = parseDesign(JSON.stringify(value.design));
@@ -134,6 +154,7 @@ export function designFromItem(item: CartItem): Design | null {
       points,
       pinTexts,
       ...(item.customText ? { customText: item.customText } : {}),
+      ...(item.customImageId ? { customImageId: item.customImageId } : {}),
     }),
   );
 }

@@ -19,9 +19,17 @@ export default function CartLine({
         <div class="cart-mini" aria-hidden="true">
           {tote ? (
             <div class="mini-bag">
-              <span style={{ background: tote.color }}>
-                {i.customText ? 'TU\nFRASE' : tote.phrase}
-              </span>
+              {i.customImageId ? (
+                <img
+                  src={`/api/images/${i.customImageId}`}
+                  alt=""
+                  class="mini-custom-img"
+                />
+              ) : (
+                <span style={{ background: tote.color }}>
+                  {i.customText ? 'TU\nFRASE' : tote.phrase}
+                </span>
+              )}
             </div>
           ) : (
             <span class="mini-extra">
@@ -42,6 +50,9 @@ export default function CartLine({
           {i.customText && (
             <blockquote class="cart-phrase">«{i.customText}»</blockquote>
           )}
+          {i.customImageId && (
+            <span class="combo-chip">🖼 Con tu diseño subido</span>
+          )}{' '}
           {pinCount >= storeConfig.comboPins && (
             <span class="combo-chip">
               ✳ Combo: −{money(storeConfig.comboDiscount * i.quantity)}
@@ -52,9 +63,8 @@ export default function CartLine({
       {!!i.pins?.length && (
         <details class="cart-pins">
           <summary>
-            {pinCount}{' '}
-            {pinCount === 1 ? 'pin con tu toque' : 'pines con tu toque'} · ver
-            detalles
+            {pinCount} {pinCount === 1 ? 'pin reciclado' : 'pines reciclados'} ·
+            ver detalles
           </summary>
           <ul>
             {i.pins.map((p) => (
@@ -98,7 +108,7 @@ export default function CartLine({
           </button>
         </div>
         <button class="remove" disabled={busy} onClick={() => change(i.key, 0)}>
-          Quitar de la bolsa
+          Quitar
         </button>
       </div>
     </article>

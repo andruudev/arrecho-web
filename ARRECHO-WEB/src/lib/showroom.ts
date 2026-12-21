@@ -63,8 +63,10 @@ export function installShowroom(
     introduced = false;
   let engine: Awaited<ReturnType<typeof loadGsap>> | undefined,
     context: gsap.Context | undefined,
+    idle: gsap.core.Timeline | undefined,
     swap: gsap.core.Timeline | undefined,
     spin: gsap.core.Timeline | undefined;
+  let autoTimer: number | undefined, resumeTimer: number | undefined;
   let move: ((x: number, y: number) => void) | undefined;
   const off: (() => void)[] = [];
   function listen(target: EventTarget, type: string, handler: EventListener) {
@@ -76,10 +78,57 @@ export function installShowroom(
     swap = undefined;
     spin?.revert();
     spin = undefined;
+    if (idle?.paused()) idle.restart();
+  }
+  function startIdleMotion(gsap: Awaited<ReturnType<typeof loadGsap>>) {
+    if (
+      idle ||
+      engine !== gsap ||
+      reduced.matches ||
+      !visible ||
+      document.hidden
+    )
+      return;
+    const radiusX = Math.min(stage!.clientWidth * 0.37, 130),
+      radiusY = Math.min(stage!.clientHeight * 0.34, 112);
+    idle = gsap
+      .timeline({ repeat: -1, yoyo: true })
+      .set(
+        sparkles,
+        {
+          x: (i) => Math.cos((i * Math.PI) / 4) * radiusX,
+          y: (i) => Math.sin((i * Math.PI) / 4) * radiusY,
+          scale: 0.48,
+          opacity: 0.16,
+        },
+        0,
+      )
+      .to(tilt, { y: -9, duration: 2.5, ease: 'sine.inOut' }, 0)
+      .to(orbit, { rotation: '+=6', duration: 2.5, ease: 'sine.inOut' }, 0)
+      .to(
+        sparkles,
+        {
+          scale: 1,
+          opacity: 0.9,
+          duration: 0.72,
+          stagger: { each: 0.15, from: 'random' },
+          ease: 'sine.inOut',
+        },
+        0.08,
+      );
+  }
+  function clearAutoCycle() {
+    if (autoTimer !== undefined) window.clearTimeout(autoTimer);
+    if (resumeTimer !== undefined) window.clearTimeout(resumeTimer);
+    autoTimer = undefined;
+    resumeTimer = undefined;
   }
   function stopMotion() {
     version++;
+    clearAutoCycle();
     settle();
+    idle?.revert();
+    idle = undefined;
     context?.revert();
     context = undefined;
     engine = undefined;
@@ -151,6 +200,31 @@ export function installShowroom(
       0,
     );
   }
+  function scheduleAutoCycle(delay = 3000) {
+    if (!engine || reduced.matches || !visible || document.hidden) return;
+    if (autoTimer !== undefined) window.clearTimeout(autoTimer);
+    autoTimer = window.setTimeout(() => {
+      autoTimer = undefined;
+      const current = designs.indexOf(selected);
+      const next = designs[(current + 1) % designs.length];
+      if (next && next.id !== selected.id) {
+        selected = next;
+        animateSelection();
+        if (current === designs.length - 1) flourish();
+      }
+      scheduleAutoCycle();
+    }, delay);
+  }
+  function pauseAutoCycle() {
+    if (!engine || reduced.matches || !visible || document.hidden) return;
+    if (autoTimer !== undefined) window.clearTimeout(autoTimer);
+    if (resumeTimer !== undefined) window.clearTimeout(resumeTimer);
+    autoTimer = undefined;
+    resumeTimer = window.setTimeout(() => {
+      resumeTimer = undefined;
+      scheduleAutoCycle();
+    }, 9000);
+  }
   async function activate() {
     stopMotion();
     if (disposed || reduced.matches || !visible || document.hidden) return;
@@ -212,8 +286,10 @@ export function installShowroom(
             { scale: 0.3 },
             { scale: 1, duration: 0.8, stagger: 0.12, ease: 'back.out(1.6)' },
           );
-        }
+          gsap.delayedCall(1.15, () => startIdleMotion(gsap));
+        } else startIdleMotion(gsap);
       }, root);
+      scheduleAutoCycle();
     } catch {
       /* Keep the static illustration and all selection controls usable. */
     }
@@ -221,10 +297,11 @@ export function installShowroom(
   function flourish() {
     if (!engine || reduced.matches || !visible) return;
     settle();
+    idle?.pause();
     const gsap = engine,
       bag = root.querySelector('.showroom-bag');
     spin = gsap
-      .timeline()
+      .timeline({ onComplete: () => idle?.restart() })
       .to(
         bag,
         { rotationY: 360, rotation: -4, duration: 1.15, ease: 'power3.inOut' },
@@ -272,6 +349,7 @@ export function installShowroom(
   }
   buttons.forEach((button) =>
     listen(button, 'click', () => {
+      pauseAutoCycle();
       const next = designs.find(
         (design) => design.id === button.dataset.design,
       );
@@ -289,7 +367,11 @@ export function installShowroom(
     }),
   );
   const spinButton = root.querySelector<HTMLElement>('[data-spin]');
-  if (spinButton) listen(spinButton, 'click', flourish);
+  if (spinButton)
+    listen(spinButton, 'click', () => {
+      pauseAutoCycle();
+      flourish();
+    });
   listen(stage, 'pointermove', (event) => {
     const e = event as PointerEvent;
     if (e.pointerType !== 'mouse' || !move) return;

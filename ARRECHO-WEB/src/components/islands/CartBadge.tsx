@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { readCart, subscribe } from '../../lib/cart';
+
 export default function CartBadge() {
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -8,10 +9,14 @@ export default function CartBadge() {
     return subscribe(update);
   }, []);
   return (
-    <a class="cart-link" href="/carrito" aria-label={`Carrito: ${n} productos`}>
+    <a
+      class="cart-pill"
+      href="/carrito"
+      aria-label={`Carrito de compras: ${n} productos`}
+    >
       <svg
-        width="18"
-        height="18"
+        width="17"
+        height="17"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -23,8 +28,11 @@ export default function CartBadge() {
         <path d="M6 7h12l-1 13H7L6 7z" />
         <path d="M9 7V5a3 3 0 0 1 6 0v2" />
       </svg>
-      <span class="cart-link-label">Carrito</span>{' '}
-      <span key={n} class={`cart-count ${n > 0 ? 'cart-count-updated' : ''}`}>
+      <span class="cart-pill-label">Carrito</span>
+      <span
+        key={n}
+        class={`cart-pill-count ${n > 0 ? 'cart-count-updated' : ''}`}
+      >
         {n}
       </span>
     </a>

@@ -3,66 +3,75 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Promotions from '../components/static/Promotions.astro';
 import Marquee from '../components/static/Marquee.astro';
 import HeroShowroom from '../components/interactive/HeroShowroom.astro';
+import BrandStory from '../components/interactive/BrandStory.astro';
 import ToteArt from '../components/static/ToteArt.astro';
-import { totes, impactMetrics, storeConfig } from '../data/store';
+import {
+  totes,
+  impactMetrics,
+  storeConfig,
+  teamMembers,
+  paymentMethods,
+} from '../data/store';
 ---
 
-<BaseLayout>
-  <section class="hero wrap">
-    <div class="hero-copy">
-      <p class="eyebrow">TIENDA ECUATORIANA · TOTES BEIGE Y PINES RECICLADOS</p>
+<BaseLayout description="Totes de tela beige con frases ecuatorianas, la tuya o tu imagen, y pines de tapas recuperadas. Ármala y pídela por WhatsApp.">
+  <section class="hero wrap" data-story="intro">
+    <div class="hero-copy" data-reveal>
+      <p class="eyebrow">DE AQUÍ · TOTES Y PINES CON OTRA VIDA</p>
       <h1>
-        Tote bags personalizadas
+        De ley que te queda.
         <br />
-        <em>con frases de aquí.</em>
+        <em>Y se nota.</em>
       </h1>
       <p class="lede">
-        Bolsas reutilizables en tela beige ($12) con diseños ecuatorianos o tu
-        propia frase, más pines intercambiables ($2) hechos con tapas plásticas
-        recuperadas.
+        Una tote beige para el camello, la U y la salida. Con frase ecuatoriana,
+        la tuya, o tu propia imagen. Los pines de tapas recuperadas son la yapa:
+        chiquitos, y le cambian la cara.
       </p>
       <div class="actions">
         <a data-magnetic class="button" href="/armar-tote">
-          Personalizar mi tote <span>↗</span>
+          Armar la mía <span>↗</span>
         </a>
         <a class="choice hero-secondary-btn" href="/catalogo">
-          Ver catálogo completo →
+          Ver la colección →
         </a>
       </div>
       <div class="hero-steps-strip" aria-label="Cómo comprar en 3 pasos">
         <span>
-          <b>1</b> Elige o escribe tu frase
+          <b>1</b> Elige frase, imagen o las dos
         </span>
         <span>
-          <b>2</b> Suma pines reciclados
+          <b>2</b> Súmale pines
         </span>
         <span>
-          <b>3</b> Confirma y envía por WhatsApp
+          <b>3</b> Confirma por WhatsApp
         </span>
       </div>
       <a class="hero-promo-link" href="#promos">
-        Combo tote + 3 pines a $17 y 10% OFF con ISMAC <span>↗</span>
+        Tote y pines en el mismo plan. El combo entra solo. <span>↗</span>
       </a>
     </div>
     <HeroShowroom />
   </section>
+  <BrandStory />
   <Marquee />
   <Promotions />
-  <section class="section wrap" id="coleccion">
+  <section class="section wrap collection-section" id="coleccion">
     <div data-reveal class="section-heading">
       <div>
-        <p class="eyebrow">CATÁLOGO DE TOTES BEIGE · $12 BASE</p>
+        <p class="eyebrow">PARA EL DÍA, EL CAMELLO Y LA SALIDA</p>
         <h2>
-          Elige una frase lista
-          <br />o crea la tuya.
+          Tres que ya se van
+          <br />
+          como pan caliente.
         </h2>
       </div>
       <p>
-        Todas nuestras totes son de tela beige reutilizable. Haz clic en
-        cualquiera para personalizarla con pines.
+        Tela beige, frase ecuatoriana y espacio para los pines. Elige una y
+        después la haces más tuya.
       </p>
       <a class="text-link" href="/catalogo">
-        Ver las 13 totes y extras ↗
+        Ver toda la colección ↗
       </a>
     </div>
     <div class="product-grid">
@@ -74,18 +83,16 @@ import { totes, impactMetrics, storeConfig } from '../data/store';
           href={`/armar-tote?tote=${t.id}`}
         >
           <div class={`product-image tone-${i}`}>
-            <span class="product-tag">
-              {i === 0 ? 'MÁS PEDIDA' : 'TOTE BEIGE · PERSONALIZABLE'}
-            </span>
+            <span class="product-tag">TOTE BEIGE</span>
             <ToteArt tote={t} />
             <span class="round-arrow">↗</span>
           </div>
           <div class="product-info">
             <div>
               <h3>{t.name}</h3>
-              <p>Tela beige reutilizable · Lista para pines.</p>
+              <p>{t.description}</p>
             </div>
-            <strong>${t.price}</strong>
+            <strong>Armarla</strong>
           </div>
         </a>
       ))}
@@ -93,35 +100,35 @@ import { totes, impactMetrics, storeConfig } from '../data/store';
     <div data-reveal class="own-phrase-banner">
       <span aria-hidden="true">✎</span>
       <div>
-        <h3>¿Prefieres escribir tu propia frase?</h3>
+        <h3>¿La frase es tuya? Mejor.</h3>
         <p>
-          Pon tu nombre, un chiste interno o una dedicatoria de hasta 48
-          caracteres por los mismos $12.
+          Sube una imagen desde el celular, escribe lo que dirías tú, o mezcla
+          las dos. Queda chévere, y queda tuya.
         </p>
       </div>
       <a class="text-link" href="/armar-tote?tote=tu-frase">
-        Escribir mi frase ↗
+        Subir imagen o escribir frase ↗
       </a>
     </div>
   </section>
-  <section class="circular" id="circular">
+  <section class="circular" id="circular" data-story="circular">
     <div class="wrap circular-inner">
       <div data-reveal>
-        <p class="eyebrow">PINES HECHOS CON TAPAS RECICLADAS · $2 C/U</p>
+        <p class="eyebrow">TAPAS QUE SIGUEN EN LA CALLE</p>
         <h2>
-          Recuperamos tapas,
+          Lo que iba a la basura
           <br />
-          <em>las volvemos pines.</em>
+          <em>ahora te acompaña.</em>
         </h2>
         <p>
-          Cada pin desmontable nace de tapas plásticas recuperadas. Úsalos en tu
-          tote, cámbialos de lugar o arma un combo de 3 pines y ahorra $1.
+          Recuperamos tapas plásticas y las volvemos pines para tu tote. Tú
+          eliges cómo se combinan. Si juntas varios, el combo se arma solo.
         </p>
         <a class="text-link" href="#tapas">
-          Canjea 10 tapas por 1 pin gratis ↗
+          Trae tapas y llévate un pin ↗
         </a>
       </div>
-      <div data-reveal class="metrics">
+      <div data-reveal data-parallax class="metrics">
         {impactMetrics.map((m) => (
           <div>
             <strong>
@@ -135,37 +142,92 @@ import { totes, impactMetrics, storeConfig } from '../data/store';
       </div>
     </div>
   </section>
+  <section class="section wrap about-section" id="nosotros">
+    <div data-reveal class="section-heading">
+      <div>
+        <p class="eyebrow">QUIÉNES ARMAN ESTO</p>
+        <h2>
+          Tres panas,
+          <br />
+          <em>una idea con calle.</em>
+        </h2>
+      </div>
+      <p class="about-lede">
+        Arrecho salió de un proyecto de marketing con una idea clara: menos
+        bolsas de un solo uso, y las tapas plásticas con otra vida. Sostenible,
+        sí. Pero sobre todo, con sabor de aquí.
+      </p>
+    </div>
+    <div class="about-grid">
+      {teamMembers.map((member) => (
+        <article data-reveal class="about-card">
+          <div
+            class="about-avatar"
+            style={{ '--avatar-tone': member.tone }}
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 80 80" width="64" height="64">
+              <circle cx="40" cy="40" r="38" fill={member.tone} />
+              <circle cx="40" cy="31" r="12" fill="#fffbed" opacity="0.92" />
+              <path
+                d="M19 65c3-12 13-18 21-18s18 6 21 18"
+                fill="#fffbed"
+                opacity="0.92"
+              />
+            </svg>
+            <span>{member.initials}</span>
+          </div>
+          <div>
+            <h3>{member.name}</h3>
+            <p class="about-role">{member.role}</p>
+            <p>{member.bio}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div data-reveal class="payment-banner">
+      <div>
+        <p class="eyebrow">PAGA COMO TE QUEDE</p>
+        <strong>Tarjeta, DeUna, transferencia o efectivo.</strong>
+      </div>
+      <ul class="payment-pills">
+        {paymentMethods.map((method) => (
+          <li>{method}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
   <section class="section wrap ar-teaser">
     <div data-reveal>
-      <p class="eyebrow">PROBADOR DIGITAL EN TU CELULAR</p>
+      <p class="eyebrow">PRUÉBALA EN EL CELULAR</p>
       <h2>
-        Mira cómo queda tu tote
+        Mírala puesta
         <br />
-        antes de pedirla.
+        <em>antes de pedirla.</em>
       </h2>
       <p>
-        Acomoda tu diseño en pantalla o sobre tu cámara en tiempo real y guarda
-        una foto de referencia.
+        Ábrela en el teléfono y mira cómo te queda, en pantalla o con la cámara.
+        Si te convence, sigues con el pedido.
       </p>
       <a data-magnetic class="button" href="/ar">
-        Abrir probador digital <span>↗</span>
+        Probar cómo me queda <span>↗</span>
       </a>
     </div>
     <ol class="steps">
       <li data-reveal>
         <span>01</span>
-        <h3>Elige tu diseño</h3>
-        <p>Carga tu frase y pines desde el personalizador o directo aquí.</p>
+        <h3>Elige la frase</h3>
+        <p>Cárgala desde el personalizador o ábrela directo aquí.</p>
       </li>
       <li data-reveal>
         <span>02</span>
-        <h3>Activa la cámara (opcional)</h3>
-        <p>Directo en tu navegador, sin instalar nada.</p>
+        <h3>Si quieres, enciende la cámara</h3>
+        <p>En el navegador, sin bajar ninguna app.</p>
       </li>
       <li data-reveal>
         <span>03</span>
-        <h3>Guarda tu vista</h3>
-        <p>Ajusta tamaño y giro para compartir o pasar al carrito.</p>
+        <h3>Guarda la vista</h3>
+        <p>Ajusta tamaño y giro, y pásala al pedido.</p>
       </li>
     </ol>
   </section>
@@ -174,20 +236,19 @@ import { totes, impactMetrics, storeConfig } from '../data/store';
       ♻
     </span>
     <div>
-      <p class="eyebrow">GUÁRDALAS. AQUÍ LES DAMOS OTRA VUELTA.</p>
+      <p class="eyebrow">EN EL STAND</p>
       <h2>
-        Tú trae las tapas.
+        {storeConfig.capsForPin} tapas limpias.
         <br />
-        Nosotros ponemos el pin.
+        Un pin de yapa.
       </h2>
       <p>
-        Reúne {storeConfig.capsForPin} tapas limpias, pásate por el stand y
-        canjéalas por un pin. Antes de ir, confirma disponibilidad con el
-        equipo.
+        Júntalas, pásate por el stand y canjéalas por un pin de tapa recuperada.
+        Escríbenos antes por WhatsApp para confirmar que hay.
       </p>
     </div>
     <a href="/catalogo" class="text-link">
-      Me gustan esos pines ↗
+      Ver los pines ↗
     </a>
   </section>
 </BaseLayout>

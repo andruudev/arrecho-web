@@ -6,7 +6,8 @@
       "phrase": "¡QUÉ\nBESTIA!",
       "color": "#f45b32",
       "price": 12,
-      "description": "Para los que no pasan desapercibidos."
+      "compareAtPrice": 16,
+      "description": "Llegas y se nota. Así de simple."
     },
     {
       "id": "chulla-vida",
@@ -14,7 +15,8 @@
       "phrase": "CHULLA\nVIDA",
       "color": "#45754c",
       "price": 12,
-      "description": "Una sola vida. Mil historias por cargar."
+      "compareAtPrice": 16,
+      "description": "Una sola vida. Mejor llenarla de planes."
     },
     {
       "id": "de-ley",
@@ -22,7 +24,8 @@
       "phrase": "DE\nLEY.",
       "color": "#6755a0",
       "price": 12,
-      "description": "Para salir con lo justo y volver con una buena historia."
+      "compareAtPrice": 16,
+      "description": "Sales ligero y vuelves con historia."
     },
     {
       "id": "bacan",
@@ -30,7 +33,8 @@
       "phrase": "QUÉ\nBACÁN",
       "color": "#d27228",
       "price": 12,
-      "description": "Ese plan improvisado que termina siendo el mejor."
+      "compareAtPrice": 16,
+      "description": "El plan improvisado que termina siendo el mejor."
     },
     {
       "id": "achachay",
@@ -38,7 +42,8 @@
       "phrase": "¡ACHA\nCHAY!",
       "color": "#537e92",
       "price": 12,
-      "description": "Para las mañanas frías y los cafecitos que salvan."
+      "compareAtPrice": 16,
+      "description": "Para la mañana helada y el cafecito que salva."
     },
     {
       "id": "arrarray",
@@ -46,7 +51,8 @@
       "phrase": "¡ARRA\nRRAY!",
       "color": "#bd4434",
       "price": 12,
-      "description": "Hay gente que lleva cosas. Tú llevas fuego."
+      "compareAtPrice": 16,
+      "description": "Hay quien carga cosas. Tú cargas energía."
     },
     {
       "id": "de-una",
@@ -54,7 +60,8 @@
       "phrase": "DE\nUNA.",
       "color": "#346b57",
       "price": 12,
-      "description": "¿Nos vamos? Tú ya tienes la tote lista."
+      "compareAtPrice": 16,
+      "description": "¿Nos vamos? Tú ya estás en la puerta."
     },
     {
       "id": "full-pilas",
@@ -62,7 +69,8 @@
       "phrase": "FULL\nPILAS",
       "color": "#827333",
       "price": 12,
-      "description": "De la U al camello y del camello al plan."
+      "compareAtPrice": 16,
+      "description": "De la U al camello, y del camello al plan."
     },
     {
       "id": "ya-vuelvo",
@@ -70,7 +78,8 @@
       "phrase": "YA\nVUELVO.",
       "color": "#346b57",
       "price": 12,
-      "description": "Saliste por un cafecito. Volviste con tremendo plan."
+      "compareAtPrice": 16,
+      "description": "Saliste por un café y volviste con historia."
     },
     {
       "id": "de-aqui-soy",
@@ -78,7 +87,8 @@
       "phrase": "DE AQUÍ\nSOY.",
       "color": "#d27228",
       "price": 12,
-      "description": "Un poquito de orgullo, un montón de historias por llevar."
+      "compareAtPrice": 16,
+      "description": "De aquí, y se nota. Para todo el día."
     },
     {
       "id": "sin-apuro",
@@ -86,7 +96,8 @@
       "phrase": "SIN\nAPURO.",
       "color": "#537e92",
       "price": 12,
-      "description": "Para caminar bonito, conversar largo y llegar con ganas."
+      "compareAtPrice": 16,
+      "description": "Para caminar tranquilo y conversar largo."
     },
     {
       "id": "full-corazon",
@@ -94,15 +105,16 @@
       "phrase": "FULL\nCORAZÓN.",
       "color": "#bd4434",
       "price": 12,
-      "description": "Llévala tú o regálasela a quien te alegra los días."
+      "compareAtPrice": 16,
+      "description": "Para ti, o para quien te alegra el día."
     },
     {
       "id": "tu-frase",
-      "name": "Tu propia frase",
+      "name": "Tu diseño o frase",
       "phrase": "A TU\nMANERA",
       "color": "#ef5933",
       "price": 12,
-      "description": "Tu ocurrencia, tu frase de siempre o ese chiste que solo ustedes entienden.",
+      "description": "Tu imagen, tu frase, o las dos. Como la dirías tú.",
       "customizable": true
     }
   ],
@@ -112,42 +124,42 @@
       "name": "Sol de la mitad",
       "symbol": "☀",
       "price": 2,
-      "description": "Un poquito de sol ecuatorial."
+      "description": "Un poco de sol de aquí, hecho con tapa recuperada."
     },
     {
       "id": "flor",
       "name": "Flor del barrio",
       "symbol": "✿",
       "price": 2,
-      "description": "Cada tapa, una nueva forma de florecer."
+      "description": "Una tapa que decidió florecer."
     },
     {
       "id": "estrella",
       "name": "Buena estrella",
       "symbol": "★",
       "price": 2,
-      "description": "Un guiño de buena suerte para salir a comerte el mundo."
+      "description": "Un guiño de suerte para comerte el día."
     },
     {
       "id": "pin-bacan",
       "name": "Bacán",
       "symbol": "BACÁN",
       "price": 2,
-      "description": "Pequeño, pero con tremenda buena vibra."
+      "description": "Chiquito, y con buena vibra."
     },
     {
       "id": "pin-de-ley",
       "name": "De ley",
       "symbol": "DE LEY",
       "price": 2,
-      "description": "El que va contigo a todos los planes."
+      "description": "El que se va contigo a todos los planes."
     },
     {
       "id": "pin-nano",
       "name": "Ñaño / ñaña",
       "symbol": "ÑAÑO",
       "price": 2,
-      "description": "Un detalle para esa persona que ya es familia."
+      "description": "Para ese ñaño o esa ñaña que ya es familia."
     },
     {
       "id": "tu-pin",
@@ -161,24 +173,27 @@
   "extras": [
     {
       "id": "pack",
-      "name": "Trío de pines",
+      "name": "Trío de pines reciclados",
       "symbol": "✿ ☀ ★",
       "price": 5,
-      "description": "Tres pines de tapas recuperadas para mezclar a tu manera."
+      "compareAtPrice": 6,
+      "description": "Pack de 3 pines (Sol, Flor y Estrella) hechos con tapas recuperadas."
     },
     {
       "id": "sorpresa",
       "name": "Pack sorpresa del stand",
       "symbol": "✦ ?",
       "price": 5,
-      "description": "Tres pines sorpresa. Colores sujetos a disponibilidad."
+      "compareAtPrice": 6,
+      "description": "Tres pines reciclados sorpresa elegidos por el equipo según stock."
     },
     {
       "id": "llavero",
       "name": "Llavero circular",
       "symbol": "◎",
       "price": 3,
-      "description": "Una tapa con una nueva misión: cuidar tus llaves."
+      "compareAtPrice": 4,
+      "description": "Una tapa plástica con nueva vida para cuidar tus llaves."
     }
   ],
   "variants": [

@@ -1,0 +1,73 @@
+---
+import { totes } from '../../data/store';
+import ToteArt from '../static/ToteArt.astro';
+import '../../styles/brand-story.css';
+const scenes = [
+  {
+    tote: totes.find((item) => item.id === 'que-bestia')!,
+    index: '01',
+    title: 'De ley, sales ligero.',
+    copy: 'Tu tote beige acompaña el camello, la U y el plan que salió de repente.',
+    note: 'UNA TOTE · A TU RITMO',
+  },
+  {
+    tote: totes.find((item) => item.id === 'de-aqui-soy')!,
+    index: '02',
+    title: 'Ponle tu propia voz.',
+    copy: 'Escoge una frase ecuatoriana o escribe la tuya. También puedes subir tu diseño.',
+    note: 'TU FRASE · TU DISEÑO',
+  },
+  {
+    tote: totes.find((item) => item.id === 'full-corazon')!,
+    index: '03',
+    title: 'Y la yapa: pines.',
+    copy: 'Combina pines de tapas recuperadas y arma una mezcla que se sienta tuya.',
+    note: 'TAPAS RECUPERADAS · NUEVA VIDA',
+  },
+];
+---
+
+<section class="brand-story" aria-label="Una tote, a tu manera">
+  <div class="brand-story-pin">
+    <div class="brand-story-art" aria-hidden="true">
+      <span class="brand-story-orbit orbit-one"></span>
+      <span class="brand-story-orbit orbit-two"></span>
+      {scenes.map((scene, index) => (
+        <div
+          class={`brand-story-tote ${index === 0 ? 'is-active' : ''}`}
+          data-story-art={index}
+        >
+          <ToteArt tote={scene.tote} uid={`story-${index}`} />
+        </div>
+      ))}
+      <span class="brand-story-stamp">
+        ARRECHO<small>HECHO EN ECUADOR</small>
+      </span>
+      <span class="brand-story-index">
+        <b data-story-index>01</b>
+        <i> / 03</i>
+      </span>
+    </div>
+  </div>
+  <div class="brand-story-copy">
+    {scenes.map((scene, index) => (
+      <article class="brand-story-chapter" data-story-chapter={index}>
+        <p class="eyebrow">
+          <span>{scene.index}</span> {scene.note}
+        </p>
+        <h2>{scene.title}</h2>
+        <p>{scene.copy}</p>
+        {index === 1 && (
+          <a class="text-link" href="/armar-tote?tote=tu-frase">
+            Diseña la tuya ↗
+          </a>
+        )}
+        {index === 2 && (
+          <a class="text-link" href="/armar-tote?preset=solcito">
+            Combina tus pines ↗
+          </a>
+        )}
+      </article>
+    ))}
+  </div>
+</section>

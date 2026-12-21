@@ -39,9 +39,7 @@ export async function createDatabase({
     idleTimeoutMillis: 10000,
     connectionTimeoutMillis: 10000,
   });
-  pool.on('error', () =>
-    console.error('Se perdió una conexión con Postgres.'),
-  );
+  pool.on('error', () => console.error('Se perdió una conexión con Postgres.'));
   return {
     dialect: 'postgres',
     ...postgresQueries(pool),

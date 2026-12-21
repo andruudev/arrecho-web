@@ -5,7 +5,11 @@ import '../styles/ar.css';
 ---
 
 <BaseLayout title="Dale vida a tu tote">
-  <div class="wrap page-head">
+  <div
+    class="wrap page-head route-head route-tryon"
+    data-route-mark="04 / ENCUADRE"
+    data-reveal
+  >
     <p class="eyebrow">OTRA FORMA DE VER LO NUESTRO</p>
     <h1>Tu tote tiene otro lado.</h1>
     <p>
@@ -13,7 +17,7 @@ import '../styles/ar.css';
       o sin ella, sin descargar otra app.
     </p>
   </div>
-  <div class="wrap">
+  <div class="wrap" data-reveal>
     <ARViewer client:load />
   </div>
 </BaseLayout>

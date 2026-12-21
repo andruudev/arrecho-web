@@ -29,10 +29,14 @@ test('combo is applied per configured tote and shipping only once', () => {
   assert.equal(totals([{ ...items[0], pins: [] }]).discount, 0);
   assert.equal(totals([], 'home').total, 0);
 });
-test('stand requires alias and home requires all delivery details', () => {
+test('stand requires alias and WhatsApp; home also requires address and reference', () => {
   const customer = { name: 'Ana', phone: '', address: '', reference: '' };
-  assert.equal(validateCustomer(customer, 'stand'), '');
-  assert.ok(validateCustomer(customer, 'home'));
+  assert.ok(validateCustomer(customer, 'stand'));
+  assert.equal(
+    validateCustomer({ ...customer, phone: '0991234567' }, 'stand'),
+    '',
+  );
+  assert.ok(validateCustomer({ ...customer, phone: '0991234567' }, 'home'));
   assert.equal(
     validateCustomer(
       {

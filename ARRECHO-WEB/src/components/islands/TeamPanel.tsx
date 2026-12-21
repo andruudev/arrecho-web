@@ -270,7 +270,7 @@ export default function TeamPanel() {
               </div>
               <p>
                 {o.delivery === 'stand'
-                  ? 'Retiro en stand'
+                  ? `Retiro en stand${o.customer.phone ? ` · WhatsApp: ${o.customer.phone}` : ''}`
                   : `Domicilio · ${o.customer.phone} · ${o.customer.address} · ${o.customer.reference}`}
               </p>
               <ul>
@@ -278,6 +278,25 @@ export default function TeamPanel() {
                   <li>
                     {i.quantity} × {i.name} {i.variant && `· ${i.variant}`}
                     {i.customText && <p>Frase de la tote: «{i.customText}»</p>}
+                    {i.customImageId && (
+                      <div class="team-custom-design">
+                        <img
+                          src={`/api/images/${i.customImageId}`}
+                          alt={`Diseño subido para ${o.id}`}
+                          class="team-custom-img"
+                          loading="lazy"
+                        />
+                        <a
+                          class="text-link"
+                          href={`/api/images/${i.customImageId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          download={`${o.id}-${i.customImageId}`}
+                        >
+                          Ver / descargar diseño ({i.customImageId}) ↗
+                        </a>
+                      </div>
+                    )}
                     <small>
                       {i.pins
                         ?.map(
@@ -412,6 +431,25 @@ export default function TeamPanel() {
               </select>
             </label>
             <span>{visibleStock.length} referencias</span>
+            <button
+              type="button"
+              class="button"
+              disabled={busy}
+              onClick={() =>
+                action(async () => {
+                  await api('/admin/restock', {
+                    method: 'POST',
+                    body: JSON.stringify({ minimum: 30 }),
+                  });
+                  await refresh();
+                  setNotice(
+                    'Stock actualizado: todos los productos tienen al menos 30 unidades.',
+                  );
+                })
+              }
+            >
+              Subir todo el stock a mín. 30 ↗
+            </button>
           </div>
           {!visibleStock.length && (
             <p class="notice">No hay productos para estos filtros.</p>

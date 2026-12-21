@@ -5,8 +5,14 @@ import TeamPanel from '../components/islands/TeamPanel';
 
 <BaseLayout title="Equipo Arrecho" noindex>
   <div class="wrap section">
-    <p class="eyebrow">OPERACIÓN / ARRECHO</p>
-    <h1 class="team-title">Todo en su lugar.</h1>
+    <div
+      class="page-head route-head route-team"
+      data-route-mark="05 / OPERACIÓN"
+      data-reveal
+    >
+      <p class="eyebrow">OPERACIÓN / ARRECHO</p>
+      <h1 class="team-title">Todo en su lugar.</h1>
+    </div>
     <TeamPanel client:load />
   </div>
 </BaseLayout>
