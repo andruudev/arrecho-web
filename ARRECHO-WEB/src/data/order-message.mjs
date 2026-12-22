@@ -3,33 +3,44 @@ const currency = new Intl.NumberFormat('es-EC', {
   currency: 'USD',
 });
 export const formatMoney = (value) => currency.format(value);
-/** One plain-text order format for browser consultations and canonical server receipts. */
+const pinSummary = (pin) =>
+  `${pin.quantity}× ${pin.name}${pin.text ? ` «${pin.text}»` : ''}`;
+
+function itemSummary(item) {
+  const lines = [
+    `🛍️ ${item.quantity}× ${item.name}${item.variant ? ` · ${item.variant}` : ''} — ${formatMoney(item.price * item.quantity)}`,
+  ];
+  if (item.customText) lines.push(`   💬 Frase: «${item.customText}»`);
+  if (item.customImageId)
+    lines.push(`   🖼️ Imagen propia: ${item.customImageId}`);
+  if (item.pins?.length)
+    lines.push(`   📌 ${item.pins.map(pinSummary).join(' · ')}`);
+  return lines.join('\n');
+}
+
+/** Compact order format for browser consultations and canonical server receipts. */
 export function formatOrderMessage(
   order,
   config,
-  footer = 'Pedido pendiente de confirmación. Aceptamos tarjeta, DeUna, transferencia o efectivo por WhatsApp.',
+  footer = '💬 Confirmamos stock, entrega y pago por aquí.',
 ) {
   const { items, customer, delivery, totals: t } = order;
   return [
-    `¡Hola, Arrecho! Pedido ${order.id}`,
-    `Cliente: ${customer.name}`,
-    ...(customer.phone ? [`WhatsApp: ${customer.phone}`] : []),
-    `Entrega: ${delivery === 'home' ? 'Domicilio' : config.stand}`,
+    `👋 *Pedido ${order.id}*`,
+    `👤 ${customer.name}${customer.phone ? ` · 📱 ${customer.phone}` : ''}`,
+    `📍 ${delivery === 'home' ? 'Domicilio' : config.stand}`,
     ...(delivery === 'home'
-      ? [`Dirección: ${customer.address}`, `Referencia: ${customer.reference}`]
+      ? [`   ${customer.address} · Ref: ${customer.reference}`]
       : []),
     '',
-    ...items.map(
-      (i) =>
-        `${i.quantity} × ${i.name}${i.variant ? ` (${i.variant})` : ''}${i.customText ? ` | Frase de la tote: «${i.customText}»` : ''}${i.customImageId ? ` | Imagen propia: ${i.customImageId}` : ''}${i.pins?.length ? ' | Pines: ' + i.pins.map((p) => `${p.quantity} ${p.name}${p.text ? ` «${p.text}»` : ''} [${p.position}]`).join(', ') : ''} — ${formatMoney(i.price * i.quantity)}`,
-    ),
-    `Subtotal: ${formatMoney(t.subtotal)}`,
-    `Combo: -${formatMoney(t.comboDiscount ?? t.discount)}`,
+    ...items.flatMap((item) => itemSummary(item).split('\n')),
+    `💰 Subtotal: ${formatMoney(t.subtotal)}`,
+    ...(t.comboDiscount ? [`🎉 Combo: -${formatMoney(t.comboDiscount)}`] : []),
     ...(t.promotionDiscount
-      ? [`Promoción ${t.promotionLabel}: -${formatMoney(t.promotionDiscount)}`]
+      ? [`🏷️ ${t.promotionLabel}: -${formatMoney(t.promotionDiscount)}`]
       : []),
-    `Envío: ${formatMoney(t.shipping)}`,
-    `TOTAL: ${formatMoney(t.total)}`,
-    footer,
+    ...(t.shipping ? [`🚚 Envío: ${formatMoney(t.shipping)}`] : []),
+    `✅ *TOTAL: ${formatMoney(t.total)}*`,
+    ...(footer ? ['', footer] : []),
   ].join('\n');
 }

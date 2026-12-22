@@ -57,8 +57,8 @@ test('order includes quantities, pin positions and encoded WhatsApp text', () =>
     'stand',
     'ARR-1',
   );
-  assert.match(message, /2 × Tote/);
-  assert.match(message, /3 Sol \[Centro\]/);
+  assert.match(message, /2× Tote/);
+  assert.match(message, /📌 3× Sol/);
   assert.match(message, /TOTAL:.*34/);
   assert.equal(new URL(whatsappUrl(message)).searchParams.get('text'), message);
 });
@@ -117,6 +117,6 @@ test('WhatsApp consultation preserves personalized tote and pin phrases', () => 
     'stand',
     'TEST',
   );
-  assert.match(message, /Frase de la tote: «Mi ñaño & yo»/);
+  assert.match(message, /💬 Frase: «Mi ñaño & yo»/);
   assert.match(message, /«Full amor»/);
 });

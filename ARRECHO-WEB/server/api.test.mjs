@@ -245,7 +245,7 @@ test(
       });
       assert.equal(customized.status, 200);
       assert.equal(customized.data.totals.total, 17);
-      assert.match(customized.data.message, /Frase de la tote: «Mi ñaño & yo»/);
+      assert.match(customized.data.message, /💬 Frase: «Mi ñaño & yo»/);
       assert.match(customized.data.message, /«Full amor»/);
       const saved = (
         await call('/admin/data', 'GET', undefined, true)

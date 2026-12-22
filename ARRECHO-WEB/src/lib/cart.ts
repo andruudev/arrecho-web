@@ -160,7 +160,7 @@ export function orderMessage(
       totals: quote(items, delivery, coupon),
     },
     storeConfig,
-    'Pedido sujeto a confirmación de stock y entrega.',
+    '💬 Confirmamos stock, entrega y pago por aquí.',
   );
 }
 export { whatsappUrl } from './whatsapp';

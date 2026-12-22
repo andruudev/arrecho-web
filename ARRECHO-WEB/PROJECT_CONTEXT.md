@@ -265,3 +265,4 @@ La franja superior de precios/cupón se omite en `/` para que la portada abra di
 - El personalizador comprueba la disponibilidad sumando la selección actual a lo que ya existe en la bolsa; así no permite iniciar una adición que exceda el stock y explica cuántas unidades hay y cuántas se necesitarían.
 - Se añadieron al pie y al menú hamburguesa los enlaces oficiales de Instagram (`@arrecho_ec`) y TikTok (`@arrecho_ec0`) con iconos accesibles. Los enlaces viven en `storeConfig.socials`.
 - Se ajustó el interlineado del titular principal para evitar que el fondo amarillo de “Y se nota.” tape la cola de la “q” de la línea anterior.
+- El mensaje de WhatsApp del pedido ahora es compacto y visual: usa emojis, agrupa pines, muestra frases/imágenes solo si existen y conserva entrega, descuentos y total sin posiciones largas ni texto de relleno.
