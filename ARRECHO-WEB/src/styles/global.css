@@ -924,6 +924,21 @@ body[data-page='/carrito'] .whatsapp-floating span {
   fill: currentColor;
   stroke: none;
 }
+.mobile-nav-socials {
+  display: grid;
+  gap: 9px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+.mobile-nav-socials .social-links a {
+  background: var(--paper);
+}
 .footer > a:not(.brand-logo-link) {
   font-size: 12px;
 }
@@ -5347,7 +5362,7 @@ body.home-page .hero h1 {
   max-width: 760px;
   font-size: clamp(62px, 8.3vw, 116px);
   letter-spacing: -0.032em;
-  line-height: 0.94;
+  line-height: 1.06;
   margin-bottom: 30px;
 }
 body.home-page .hero h1 em {

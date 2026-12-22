@@ -263,4 +263,5 @@ La franja superior de precios/cupón se omite en `/` para que la portada abra di
 ## Correcciones recientes — 22 de diciembre de 2026
 
 - El personalizador comprueba la disponibilidad sumando la selección actual a lo que ya existe en la bolsa; así no permite iniciar una adición que exceda el stock y explica cuántas unidades hay y cuántas se necesitarían.
-- Se añadieron al pie los enlaces oficiales de Instagram (`@arrecho_ec`) y TikTok (`@arrecho_ec0`) con iconos accesibles. Los enlaces viven en `storeConfig.socials`.
+- Se añadieron al pie y al menú hamburguesa los enlaces oficiales de Instagram (`@arrecho_ec`) y TikTok (`@arrecho_ec0`) con iconos accesibles. Los enlaces viven en `storeConfig.socials`.
+- Se ajustó el interlineado del titular principal para evitar que el fondo amarillo de “Y se nota.” tape la cola de la “q” de la línea anterior.
