@@ -299,7 +299,7 @@ export async function addSelectionToCart(
           issues
             .map(
               (i) =>
-                `${i.name}: ${i.available === 0 ? 'agotado por ahora' : `quedan ${i.available} y tu bolsa necesita ${i.requested}`}.`,
+                `${i.name}: ${i.available === 0 ? 'agotado por ahora' : `hay ${i.available} y tu bolsa necesitaría ${i.requested} al sumar esta selección`}.`,
             )
             .join(' '),
         );

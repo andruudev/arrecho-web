@@ -298,6 +298,10 @@ export const impactMetrics = [
 ];
 export const storeConfig = {
   whatsapp: import.meta.env?.PUBLIC_WHATSAPP_NUMBER ?? '593982847991',
+  socials: {
+    instagram: 'https://www.instagram.com/arrecho_ec',
+    tiktok: 'https://www.tiktok.com/@arrecho_ec0',
+  },
   shipping: 3,
   promotions: promotionConfig,
   comboPins: 3,

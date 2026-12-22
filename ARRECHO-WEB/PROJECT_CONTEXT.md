@@ -1,6 +1,6 @@
 # Contexto de continuidad — ARRECHO
 
-Actualizado: 6 de diciembre de 2026, zona America/Guayaquil. Este documento guarda el contexto funcional y técnico de la construcción de la tienda. No requiere conservar la conversación de Codex ni los adjuntos originales. Se complementa con `AGENTS.md` y `README.md`; verifica siempre el código y Git antes de actuar.
+Actualizado: 22 de diciembre de 2026, zona America/Guayaquil. Este documento guarda el contexto funcional y técnico de la construcción de la tienda. No requiere conservar la conversación de Codex ni los adjuntos originales. Se complementa con `AGENTS.md` y `README.md`; verifica siempre el código y Git antes de actuar.
 
 ## 1. Proyecto, usuario y dirección creativa
 
@@ -259,3 +259,8 @@ El CTA de “¿La frase es tuya? Mejor.” ahora separa texto y flecha en elemen
 El CTA “Ver los pines” de `#tapas` tiene la misma estructura para móvil y tablet: texto y flecha separados, fila naranja completa hasta 760 px. La columna de texto puede contraerse sin forzar el ancho de la sección. Revisado a 320, 390, 520, 680 y 709 px, sin scroll horizontal. `npm run check`: 57 pruebas, 23 rutas estáticas y CSS de portada 20,4 KiB gzip.
 
 La franja superior de precios/cupón se omite en `/` para que la portada abra directamente en la navegación; continúa en las rutas internas. Comprobado en el navegador: cero `.announcement` en inicio, una en catálogo. `npm run check` pasó con 57 pruebas, 23 rutas y presupuesto de portada 20,4 KiB gzip.
+
+## Correcciones recientes — 22 de diciembre de 2026
+
+- El personalizador comprueba la disponibilidad sumando la selección actual a lo que ya existe en la bolsa; así no permite iniciar una adición que exceda el stock y explica cuántas unidades hay y cuántas se necesitarían.
+- Se añadieron al pie los enlaces oficiales de Instagram (`@arrecho_ec`) y TikTok (`@arrecho_ec0`) con iconos accesibles. Los enlaces viven en `storeConfig.socials`.

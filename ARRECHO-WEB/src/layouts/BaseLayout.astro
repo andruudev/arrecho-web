@@ -4,6 +4,7 @@ import '../styles/global.css';
 import titleFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2?url';
 import bodyFont from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import WhatsAppLink from '../components/static/WhatsAppLink.astro';
+import SocialLinks from '../components/static/SocialLinks.astro';
 import PageMotion from '../components/interactive/PageMotion.astro';
 import CartBadge from '../components/islands/CartBadge';
 import SavedBadge from '../components/islands/SavedBadge';
@@ -219,6 +220,10 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         <a href="/#nosotros">Sobre nosotros</a>
         <a href="/ar">Probador digital</a>
         <a href="/carrito#mis-pedidos">Mis pedidos</a>
+      </div>
+      <div class="footer-socials">
+        <span>Encuéntranos</span>
+        <SocialLinks />
       </div>
       <span>
         Hecho en Ecuador · Datos 100% protegidos y compra por WhatsApp.

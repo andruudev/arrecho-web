@@ -871,6 +871,59 @@ body[data-page='/carrito'] .whatsapp-floating span {
   font-size: 12px;
   font-weight: 600;
 }
+.footer-socials {
+  display: grid;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  font-weight: 700;
+}
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.social-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.social-links a:hover {
+  background: var(--cream);
+  border-color: var(--green-ink);
+  transform: translateY(-2px);
+}
+.social-links svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.social-links .social-dot {
+  fill: currentColor;
+  stroke: none;
+}
+.social-links a:last-child svg {
+  fill: currentColor;
+  stroke: none;
+}
 .footer > a:not(.brand-logo-link) {
   font-size: 12px;
 }

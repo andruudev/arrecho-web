@@ -12,7 +12,12 @@ import { checkAvailability } from '../../lib/inventory';
 import { whatsappUrl, productInquiry } from '../../lib/whatsapp';
 import { api } from '../../lib/api';
 import { errorMessage } from '../../lib/errors';
-import { money } from '../../lib/cart';
+import {
+  money,
+  readCart,
+  subscribe as subscribeCart,
+  type CartItem,
+} from '../../lib/cart';
 import {
   initialDesign,
   parseDesign,
@@ -142,6 +147,14 @@ export default function Customizer() {
     const refresh = () => setFavorites(readSavedDesigns());
     refresh();
     return subscribeSaved(refresh);
+  }, []);
+
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  useEffect(() => {
+    const refresh = () => setCartItems(readCart());
+    refresh();
+    return subscribeCart(refresh);
   }, []);
 
   useEffect(() => {
@@ -346,7 +359,7 @@ export default function Customizer() {
     }
   }
 
-  const currentItem = {
+  const currentItem: CartItem = {
     key: 'preview',
     name: `Tote ${tote.name}`,
     price,
@@ -355,8 +368,14 @@ export default function Customizer() {
     variant,
     pins: selected,
   };
+  const availabilityItems = editing
+    ? [
+        ...cartItems.filter((item) => item.key !== editing.key),
+        { ...currentItem, quantity: editing.quantity },
+      ]
+    : [...cartItems, currentItem];
   const unavailable = stock.rows
-    ? checkAvailability([currentItem], stock.rows).shortages
+    ? checkAvailability(availabilityItems, stock.rows).shortages
     : [];
   const selectedStock = stock.rows?.find(
     (s) => s.sku === `${id}:Crudo natural`,
@@ -982,8 +1001,15 @@ export default function Customizer() {
               <div class="availability-notice" aria-live="polite">
                 {unavailable.length > 0 && (
                   <p>
-                    Sin stock disponible por ahora:{' '}
-                    {unavailable.map((s) => s.name).join(', ')}.
+                    Stock insuficiente al sumar esta selección a tu bolsa:{' '}
+                    {unavailable
+                      .map((s) =>
+                        s.available === 0
+                          ? `${s.name} está agotado`
+                          : `${s.name} (hay ${s.available}, necesitarías ${s.requested})`,
+                      )
+                      .join('; ')}
+                    .
                   </p>
                 )}
               </div>
