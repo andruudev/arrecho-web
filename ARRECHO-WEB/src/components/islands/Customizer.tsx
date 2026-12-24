@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { totes, pines, storeConfig } from '../../data/store';
 import {
   personalizationLimits,
@@ -19,9 +19,11 @@ import {
   type CartItem,
 } from '../../lib/cart';
 import {
+  customArtPlacement,
   initialDesign,
   parseDesign,
   designLink,
+  type CustomArtPlacement,
   type Design,
 } from '../../lib/design';
 import {
@@ -92,6 +94,12 @@ export default function Customizer() {
   const [editing, setEditing] = useState<CartEdit | null>(null),
     [editError, setEditError] = useState(false);
   const [checking, setChecking] = useState(false);
+  const artDrag = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    origin: CustomArtPlacement;
+  } | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [localImagePreview, setLocalImagePreview] = useState('');
   const [customMode, setCustomMode] = useState<CustomMode>('both');
@@ -228,6 +236,72 @@ export default function Customizer() {
     setStatus('');
   }
 
+  function updateArt(patch: Partial<CustomArtPlacement>) {
+    setDesign((d) => ({
+      ...d,
+      customArt: customArtPlacement({ ...d.customArt, ...patch }),
+    }));
+    setShare('');
+    setStatus('');
+  }
+
+  function startArtDrag(e: PointerEvent) {
+    if (e.button !== 0) return;
+    const target = e.currentTarget as HTMLElement;
+    e.preventDefault();
+    target.setPointerCapture(e.pointerId);
+    artDrag.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      origin: customArtPlacement(design.customArt),
+    };
+  }
+
+  function moveArt(e: PointerEvent) {
+    const drag = artDrag.current,
+      target = e.currentTarget as HTMLElement,
+      rect = target.parentElement?.getBoundingClientRect();
+    if (!drag || drag.id !== e.pointerId || !rect || !rect.width) return;
+    updateArt({
+      x: drag.origin.x + ((e.clientX - drag.x) / rect.width) * 270,
+      y: drag.origin.y + ((e.clientY - drag.y) / rect.height) * 300,
+    });
+  }
+
+  function endArtDrag(e: PointerEvent) {
+    const target = e.currentTarget as HTMLElement;
+    if (target.hasPointerCapture(e.pointerId))
+      target.releasePointerCapture(e.pointerId);
+    artDrag.current = null;
+  }
+
+  function handleArtKeyDown(e: KeyboardEvent) {
+    const delta: Record<string, [number, number]> = {
+      ArrowLeft: [-4, 0],
+      ArrowRight: [4, 0],
+      ArrowUp: [0, -4],
+      ArrowDown: [0, 4],
+    };
+    if (delta[e.key]) {
+      e.preventDefault();
+      const current = customArtPlacement(design.customArt);
+      updateArt({
+        x: current.x + delta[e.key][0],
+        y: current.y + delta[e.key][1],
+      });
+    } else if (e.key === '+' || e.key === '=') {
+      e.preventDefault();
+      updateArt({ scale: customArtPlacement(design.customArt).scale + 0.05 });
+    } else if (e.key === '-') {
+      e.preventDefault();
+      updateArt({ scale: customArtPlacement(design.customArt).scale - 0.05 });
+    } else if (e.key.toLowerCase() === 'r') {
+      e.preventDefault();
+      updateArt({ rotation: 0 });
+    }
+  }
+
   function validation() {
     if (tote.customizable) {
       const activeText = customMode === 'image' ? undefined : design.customText;
@@ -296,6 +370,10 @@ export default function Customizer() {
       variant: 'Crudo natural',
       customText: activeText,
       customImageId: activeImg,
+      customArt:
+        tote.customizable && (activeText || activeImg) && design.customArt
+          ? customArtPlacement(design.customArt)
+          : undefined,
       pinTexts: counts['tu-pin']
         ? { 'tu-pin': normalizePhrase(design.pinTexts?.['tu-pin']) }
         : undefined,
@@ -382,12 +460,16 @@ export default function Customizer() {
   )?.quantity;
   const inquiry = whatsappUrl(productInquiry(tote));
   const phrase = tote.customizable
-    ? normalizePhrase(design.customText) || ''
+    ? customMode === 'image'
+      ? ''
+      : normalizePhrase(design.customText) || ''
     : tote.phrase;
   const activeImageSrc =
     tote.customizable && customMode !== 'phrase' && design.customImageId
       ? localImagePreview || `/api/images/${design.customImageId}`
       : '';
+  const customArt = customArtPlacement(design.customArt);
+  const customPreview = tote.customizable && (activeImageSrc || phrase);
 
   if (editError)
     return (
@@ -428,14 +510,32 @@ export default function Customizer() {
               aria-label={`Vista previa de ${tote.name}, tela beige, ${count} pines`}
             >
               <div class="bag-shape">
-                {activeImageSrc ? (
-                  <div class="bag-custom-art">
-                    <img
-                      src={activeImageSrc}
-                      alt="Tu diseño subido"
-                      class="bag-uploaded-img"
-                    />
-                    {phrase && customMode !== 'image' && (
+                {customPreview ? (
+                  <div
+                    class="bag-custom-art"
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Mover tu diseño o frase. Usa las flechas, más y menos para ajustarlo."
+                    style={{
+                      left: `${(customArt.x / 270) * 100}%`,
+                      top: `${(customArt.y / 300) * 100}%`,
+                      background: activeImageSrc ? 'transparent' : tote.color,
+                      transform: `translate(-50%, -50%) rotate(${customArt.rotation}deg) scale(${customArt.scale})`,
+                    }}
+                    onPointerDown={startArtDrag}
+                    onPointerMove={moveArt}
+                    onPointerUp={endArtDrag}
+                    onPointerCancel={endArtDrag}
+                    onKeyDown={handleArtKeyDown}
+                  >
+                    {activeImageSrc && (
+                      <img
+                        src={activeImageSrc}
+                        alt="Tu diseño subido"
+                        class="bag-uploaded-img"
+                      />
+                    )}
+                    {phrase && (
                       <span class="bag-uploaded-caption">{phrase}</span>
                     )}
                   </div>
@@ -527,6 +627,59 @@ export default function Customizer() {
           <p class="checkout-hint">
             Arrastra los pines sobre la bolsa para ubicarlos. Vista ilustrativa.
           </p>
+          {customPreview && (
+            <div class="custom-art-controls" aria-label="Ajustes de tu diseño">
+              <p>Arrastra tu diseño o frase. También puedes ajustarlo:</p>
+              <div>
+                <span class="custom-art-readout" aria-live="polite">
+                  {Math.round(customArt.scale * 100)}% · {customArt.rotation}°
+                </span>
+                <button
+                  class="choice"
+                  type="button"
+                  aria-label="Reducir diseño"
+                  onClick={() => updateArt({ scale: customArt.scale - 0.1 })}
+                >
+                  −
+                </button>
+                <button
+                  class="choice"
+                  type="button"
+                  aria-label="Girar a la izquierda"
+                  onClick={() =>
+                    updateArt({ rotation: customArt.rotation - 5 })
+                  }
+                >
+                  ↺
+                </button>
+                <button
+                  class="choice"
+                  type="button"
+                  aria-label="Girar a la derecha"
+                  onClick={() =>
+                    updateArt({ rotation: customArt.rotation + 5 })
+                  }
+                >
+                  ↻
+                </button>
+                <button
+                  class="choice"
+                  type="button"
+                  aria-label="Aumentar diseño"
+                  onClick={() => updateArt({ scale: customArt.scale + 0.1 })}
+                >
+                  +
+                </button>
+                <button
+                  class="stock-retry"
+                  type="button"
+                  onClick={() => updateArt(customArtPlacement())}
+                >
+                  Centrar ↺
+                </button>
+              </div>
+            </div>
+          )}
           <div class="preview-actions">
             <button class="choice" type="button" onClick={save}>
               🔖 Guardar diseño

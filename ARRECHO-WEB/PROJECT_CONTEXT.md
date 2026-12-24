@@ -266,3 +266,5 @@ La franja superior de precios/cupón se omite en `/` para que la portada abra di
 - Se añadieron al pie y al menú hamburguesa los enlaces oficiales de Instagram (`@arrecho_ec`) y TikTok (`@arrecho_ec0`) con iconos accesibles. Los enlaces viven en `storeConfig.socials`.
 - Se ajustó el interlineado del titular principal para evitar que el fondo amarillo de “Y se nota.” tape la cola de la “q” de la línea anterior.
 - El mensaje de WhatsApp del pedido ahora es compacto y visual: usa emojis, agrupa pines, muestra frases/imágenes solo si existen y conserva entrega, descuentos y total sin posiciones largas ni texto de relleno.
+- La personalización de tote ahora usa una capa de arte editable: imagen o frase se pueden arrastrar, mover con teclado, escalar, girar y centrar. `customArt` se conserva en enlaces, guardados y ediciones; los diseños antiguos usan el centro por defecto. El SVG de `/ar` también dibuja la imagen subida.
+- `/ar` ahora expone controles separados para la frase o imagen personalizada —posición, tamaño y giro— y conserva esos ajustes al compartir o continuar armando la tote.

@@ -89,6 +89,25 @@ test('personalized tote supports phrase only, image only, or both in shared link
     both,
   );
 });
+test('custom art placement survives shared links and stays inside the tote', () => {
+  const design = {
+    tote: 'tu-frase',
+    variant: 'Crudo natural',
+    counts: {},
+    points: {},
+    customImageId: 'IMG-00112233445566778899',
+    customArt: { x: 44, y: 244, scale: 2, rotation: -80 },
+  };
+  const parsed = parseDesign(
+    new URL(designLink(design, 'https://arrecho.test')).searchParams.get('mix'),
+  );
+  assert.deepEqual(parsed?.customArt, {
+    x: 60,
+    y: 205,
+    scale: 1.45,
+    rotation: -30,
+  });
+});
 test('shared links reject missing or oversized custom phrases and too many pins', () => {
   const d = {
     tote: 'tu-frase',

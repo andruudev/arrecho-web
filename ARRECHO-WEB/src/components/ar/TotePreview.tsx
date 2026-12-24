@@ -1,7 +1,7 @@
 import type { RefObject } from 'preact';
 import { totes, pines } from '../../data/store';
 import { designPoint } from '../../lib/design-geometry';
-import type { Design } from '../../lib/design';
+import { customArtPlacement, type Design } from '../../lib/design';
 import { phraseLines, type ARPlacement } from '../../lib/ar-state';
 export default function TotePreview({
   design,
@@ -21,7 +21,11 @@ export default function TotePreview({
   const tote = totes.find((t) => t.id === design.tote)!,
     lines = tote.customizable
       ? phraseLines(design.customText || 'A tu manera')
-      : tote.phrase.split('\n');
+      : tote.phrase.split('\n'),
+    art = customArtPlacement(design.customArt),
+    artX = 180 + (art.x - 135) * (260 / 270),
+    artY = 227 + (art.y - 137) * (270 / 300),
+    customArtTransform = `translate(${artX} ${artY}) rotate(${art.rotation}) scale(${art.scale})`;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -54,24 +58,64 @@ export default function TotePreview({
           stroke-dasharray="4 4"
         />
         <circle cx="180" cy="227" r="72" fill={tote.color} />
-        <text
-          x="180"
-          y={227 - (lines.length - 1) * 13}
-          text-anchor="middle"
-          fill="#fff6de"
-          font-family="Impact, Arial, sans-serif"
-          font-size={
-            tote.customizable ? 19 : lines.some((l) => l.length > 7) ? 26 : 32
-          }
-          font-weight="900"
-          transform="rotate(-7 180 227)"
-        >
-          {lines.map((line, i) => (
-            <tspan x="180" dy={i ? 26 : 0} key={i}>
-              {line}
-            </tspan>
-          ))}
-        </text>
+        {tote.customizable && design.customImageId ? (
+          <g transform={customArtTransform}>
+            <image
+              href={`/api/images/${design.customImageId}`}
+              x="-62"
+              y="-62"
+              width="124"
+              height="124"
+              preserveAspectRatio="xMidYMid meet"
+              clip-path="url(#custom-art-clip)"
+            />
+            {design.customText && (
+              <text
+                x="0"
+                y={-(lines.length - 1) * 10}
+                text-anchor="middle"
+                fill="#fff6de"
+                font-family="Impact, Arial, sans-serif"
+                font-size="17"
+                font-weight="900"
+                transform="rotate(-7)"
+              >
+                {lines.map((line, i) => (
+                  <tspan x="0" dy={i ? 20 : 0} key={i}>
+                    {line}
+                  </tspan>
+                ))}
+              </text>
+            )}
+          </g>
+        ) : (
+          <text
+            x={tote.customizable ? artX : 180}
+            y={
+              tote.customizable
+                ? artY - (lines.length - 1) * 13
+                : 227 - (lines.length - 1) * 13
+            }
+            text-anchor="middle"
+            fill="#fff6de"
+            font-family="Impact, Arial, sans-serif"
+            font-size={
+              tote.customizable ? 19 : lines.some((l) => l.length > 7) ? 26 : 32
+            }
+            font-weight="900"
+            transform={
+              tote.customizable
+                ? `rotate(${art.rotation} ${artX} ${artY}) scale(${art.scale})`
+                : 'rotate(-7 180 227)'
+            }
+          >
+            {lines.map((line, i) => (
+              <tspan x={tote.customizable ? artX : 180} dy={i ? 26 : 0} key={i}>
+                {line}
+              </tspan>
+            ))}
+          </text>
+        )}
         {pines
           .filter((p) => design.counts[p.id] > 0)
           .flatMap((pin) =>
@@ -103,6 +147,11 @@ export default function TotePreview({
             }),
           )}
       </g>
+      <defs>
+        <clipPath id="custom-art-clip" clipPathUnits="objectBoundingBox">
+          <circle cx="0.5" cy="0.5" r="0.5" />
+        </clipPath>
+      </defs>
     </svg>
   );
 }

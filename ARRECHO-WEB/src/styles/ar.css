@@ -186,6 +186,26 @@
 .ar-position-controls .stock-retry {
   font-size: 11px;
 }
+.ar-art-controls {
+  padding: 16px 0 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.ar-control-heading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+.ar-art-controls .checkout-hint {
+  margin: 7px 0 14px;
+  font-size: 11px;
+}
+.ar-art-controls .ar-range {
+  margin-block: 13px;
+}
+.ar-art-controls .stock-retry {
+  font-size: 11px;
+}
 .ar-controls > .button {
   font-size: 12px;
   margin-bottom: 12px;

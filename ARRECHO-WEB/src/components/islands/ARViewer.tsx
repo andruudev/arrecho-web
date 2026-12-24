@@ -11,6 +11,7 @@ import {
   type ARPlacement,
 } from '../../lib/ar-state';
 import {
+  customArtPlacement,
   initialDesign,
   parseDesign,
   designPath,
@@ -82,6 +83,13 @@ export default function ARViewer() {
   }
   function adjust(key: keyof ARPlacement, value: number) {
     setPose((p) => placement({ ...p, [key]: value }));
+  }
+  function adjustCustomArt(
+    patch: Partial<ReturnType<typeof customArtPlacement>>,
+  ) {
+    update({
+      customArt: customArtPlacement({ ...design.customArt, ...patch }),
+    });
   }
   function start() {
     setError('');
@@ -359,6 +367,75 @@ export default function ARViewer() {
             Volver al encuadre inicial ↻
           </button>
         </div>
+        {tote.customizable && (design.customText || design.customImageId) && (
+          <div class="ar-art-controls">
+            <p class="ar-control-heading">Ajusta tu frase o imagen</p>
+            <p class="checkout-hint">
+              Estos cambios también se conservan al compartir la vista o seguir
+              armando tu tote.
+            </p>
+            {(
+              [
+                [
+                  'x',
+                  'Posición horizontal',
+                  60,
+                  210,
+                  1,
+                  `${Math.round(customArtPlacement(design.customArt).x)}`,
+                ],
+                [
+                  'y',
+                  'Posición vertical',
+                  75,
+                  205,
+                  1,
+                  `${Math.round(customArtPlacement(design.customArt).y)}`,
+                ],
+                [
+                  'scale',
+                  'Tamaño',
+                  0.55,
+                  1.45,
+                  0.05,
+                  `${Math.round(customArtPlacement(design.customArt).scale * 100)}%`,
+                ],
+                [
+                  'rotation',
+                  'Giro',
+                  -30,
+                  30,
+                  1,
+                  `${Math.round(customArtPlacement(design.customArt).rotation)}°`,
+                ],
+              ] as const
+            ).map(([key, label, min, max, step, value]) => (
+              <label class="ar-range" key={key}>
+                <span>
+                  {label}
+                  <output>{value}</output>
+                </span>
+                <input
+                  type="range"
+                  aria-label={label}
+                  min={min}
+                  max={max}
+                  step={step}
+                  value={customArtPlacement(design.customArt)[key]}
+                  onInput={(e) =>
+                    adjustCustomArt({ [key]: Number(e.currentTarget.value) })
+                  }
+                />
+              </label>
+            ))}
+            <button
+              class="stock-retry"
+              onClick={() => update({ customArt: undefined })}
+            >
+              Centrar frase o imagen ↺
+            </button>
+          </div>
+        )}
 
         <p role="status" class="success">
           {notice}

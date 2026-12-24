@@ -13,8 +13,33 @@ export type Design = {
   points: Record<string, [number, number]>;
   customText?: string;
   customImageId?: string;
+  customArt?: CustomArtPlacement;
   pinTexts?: Record<string, string>;
 };
+export type CustomArtPlacement = {
+  x: number;
+  y: number;
+  scale: number;
+  rotation: number;
+};
+export const initialCustomArt: CustomArtPlacement = {
+  x: 135,
+  y: 137,
+  scale: 1,
+  rotation: 0,
+};
+const clamp = (value: unknown, min: number, max: number, fallback: number) =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(min, Math.min(max, value))
+    : fallback;
+export function customArtPlacement(value?: Partial<CustomArtPlacement>) {
+  return {
+    x: clamp(value?.x, 60, 210, initialCustomArt.x),
+    y: clamp(value?.y, 75, 205, initialCustomArt.y),
+    scale: clamp(value?.scale, 0.55, 1.45, initialCustomArt.scale),
+    rotation: clamp(value?.rotation, -30, 30, initialCustomArt.rotation),
+  } satisfies CustomArtPlacement;
+}
 export const initialDesign = (): Design => ({
   tote: totes[0].id,
   variant: 'Crudo natural',
@@ -67,6 +92,8 @@ export function parseDesign(raw: string | null): Design | null {
       if (!isValidImageId(d.customImageId)) return null;
       result.customImageId = d.customImageId;
     }
+    if (d.customArt !== undefined)
+      result.customArt = customArtPlacement(d.customArt);
     if (d.pinTexts !== undefined) {
       const texts: Record<string, string> = {};
       for (const p of pines.filter((p) => p.customizable)) {

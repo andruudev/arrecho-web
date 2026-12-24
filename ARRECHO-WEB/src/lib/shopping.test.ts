@@ -30,6 +30,19 @@ test('saved designs retain custom phrases, positions and current combo pricing',
   assert.deepEqual(repriceItem(item), item);
   assert.throws(() => itemFromDesign({ ...design, customText: '' }));
 });
+test('saved personalized art retains its editable placement', () => {
+  const item = itemFromDesign({
+    ...design,
+    customArt: { x: 90, y: 155, scale: 1.2, rotation: 8 },
+  });
+  assert.deepEqual(item.design?.customArt, {
+    x: 90,
+    y: 155,
+    scale: 1.2,
+    rotation: 8,
+  });
+  assert.deepEqual(repriceItem(item).design?.customArt, item.design?.customArt);
+});
 test('reordering ignores historical prices and rejects removed products or excessive quantities', () => {
   const item = itemFromDesign(design);
   assert.equal(

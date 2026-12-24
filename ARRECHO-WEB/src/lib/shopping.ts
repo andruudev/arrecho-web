@@ -7,7 +7,7 @@ import {
   personalizationLimits,
 } from '../data/personalization.mjs';
 import { isCartItem, readCart, writeCart, type CartItem } from './cart';
-import { parseDesign, type Design } from './design';
+import { customArtPlacement, parseDesign, type Design } from './design';
 import { checkAvailability, inventoryRequirements } from './inventory';
 import { loadStock } from './stock-store';
 
@@ -41,8 +41,19 @@ export function itemFromDesign(value: Design): CartItem {
       tote.customizable && isValidImageId(d.customImageId)
         ? d.customImageId
         : undefined;
+  const customArt =
+    tote.customizable && (text || imageId) && d.customArt
+      ? customArtPlacement(d.customArt)
+      : undefined;
   return {
-    key: JSON.stringify([d.tote, d.variant, text, imageId, pins]),
+    key: JSON.stringify([
+      d.tote,
+      d.variant,
+      text,
+      imageId,
+      pins,
+      ...(customArt ? [customArt] : []),
+    ]),
     name: `Tote ${tote.name}`,
     price: tote.price + pins.reduce((s, p) => s + p.price * p.quantity, 0),
     quantity: 1,
@@ -51,7 +62,7 @@ export function itemFromDesign(value: Design): CartItem {
     ...(text ? { customText: text } : {}),
     ...(imageId ? { customImageId: imageId } : {}),
     pins,
-    design: d,
+    design: customArt ? { ...d, customArt } : d,
   };
 }
 /** Rebuild from the current catalog. Historical prices and extra properties are discarded. */
@@ -106,8 +117,19 @@ export function repriceItem(value: unknown): CartItem {
     tote.customizable && isValidImageId(value.customImageId)
       ? value.customImageId
       : undefined;
+  const customArt =
+    tote.customizable && (text || imageId) && value.design?.customArt
+      ? customArtPlacement(value.design?.customArt)
+      : undefined;
   const result: CartItem = {
-    key: JSON.stringify([tote.id, value.variant, text, imageId, pins]),
+    key: JSON.stringify([
+      tote.id,
+      value.variant,
+      text,
+      imageId,
+      pins,
+      ...(customArt ? [customArt] : []),
+    ]),
     name: `Tote ${tote.name}`,
     toteId: tote.id,
     variant: value.variant,
